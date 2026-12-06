@@ -110,7 +110,7 @@ export class Game {
     if (index > 0) {
       w.player.hearts = 4;
       w.audio.sfx("checkpoint");
-      burst(w, spawn.x, 230, "#83ead1", 18);
+      burst(w, spawn.x, spawn.y + player.h - 12, "#83ead1", 18);
       this.onEvent("message", ["Checkpoint · 4 corazones. ¡Juntas otra vez!"]);
     }
   }

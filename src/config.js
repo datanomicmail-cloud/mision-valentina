@@ -17,7 +17,7 @@ export const config = {
     musicButton: "ACTIVAR LA CELEBRACIÓN ♫",
     collectionSubtitle:
       "{count}/18 cajas encontradas · La mejor recompensa es vivirlo juntas.",
-    youtubeVideoId: "WO5R0arTKXA",
+    youtubeVideoId: "XdLmXLk5ItA",
     localAudioUrl: "", // Opcional: 'assets/audio/senor-herrero.mp3'. No se busca si está vacío.
     replayButton: "VOLVER A JUGAR ↻",
   },

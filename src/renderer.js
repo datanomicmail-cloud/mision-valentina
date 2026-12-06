@@ -44,15 +44,16 @@ export class Renderer {
     this.drawScenery(w);
     for (const platform of w.platforms) this.drawPlatform(w, platform);
     for (const cp of w.level.checkpoints) {
+      const feet = cp.y + w.player.h;
       ctx.fillStyle = "#282238";
-      ctx.fillRect(cp.x + 3, 210, 2, 32);
+      ctx.fillRect(cp.x + 3, feet - 32, 2, 32);
       ctx.fillStyle =
         cp.x <= w.level.checkpoints[w.checkpoint].x ? "#83ead1" : "#a48b9b";
-      ctx.fillRect(cp.x + 5, 211, 12, 8);
+      ctx.fillRect(cp.x + 5, feet - 31, 12, 8);
       if (cp.x === w.level.checkpoints[w.checkpoint].x) {
         ctx.globalAlpha = 0.15 + Math.sin(t * 3) * 0.06;
         ctx.fillStyle = "#83ead1";
-        ctx.fillRect(cp.x - 5, 218, 23, 24);
+        ctx.fillRect(cp.x - 5, feet - 24, 23, 24);
         ctx.globalAlpha = 1;
       }
     }

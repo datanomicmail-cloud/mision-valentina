@@ -1,44 +1,62 @@
-# Comprobación real — v1 arcade
+# Comprobación real — corrección 1 de v1 arcade
 
-Fechas: 2026-12-06 / 07. Servidor estático real en Windows:
+Fecha: 2026-12-07. Servidor estático real en Windows:
 `python -m http.server 4173 --bind 127.0.0.1` → `http://127.0.0.1:4173`.
-No existen BD/backend ni build en esta arquitectura.
+No existen BD/backend, instalación ni build en esta arquitectura.
 
-## Ejecutado
+## Recorridos comprobados
+
+Datos inspeccionados desde los módulos que carga Chromium; cada nivel declara
+sus propias plataformas, cajas, enemigos, puertas y checkpoints en `levels.js`.
+Las coordenadas de las cajas son su esquina superior izquierda.
+
+| Nivel | Plataformas / móviles | Cajas ocultas (x, y) | Puertas (x) | Checkpoints adicionales (x, y) |
+| --- | --- | --- | --- | --- |
+| Tarde de Verano | 16 / 0 | (500, 118), (1370, 104) | 835, 1760, 2650 | (960, 208), (1980, 208), (2785, 208) |
+| Noche de Neón | 21 / 3 | (830, 64), (2075, 70) | 1060, 1990, 2560 | (1100, 186), (2220, 162), (2870, 208) |
+| Camino al Escenario | 23 / 3 | (1180, 88), (2050, 52) | 735, 1630, 2530 | (940, 170), (1960, 132), (2770, 208) |
+
+- Verano: suelo amplio, huecos de 50/60 px, terrazas accesibles y secretos inicial/medio; tutorial reposicionado junto a sus mecánicas.
+- Neón: azoteas a distintas cotas, huecos de 80–120 px, puente horizontal, dos ascensores y secretos sobre rótulos/cabina DJ. Peldaño intermedio hacia la antena del cine para evitar un salto vertical al límite.
+- Backstage: pasarelas principales a y=242/224/204/184/166/146, dos elevadores y un puente móvil; descenso a una arena llana desde x=2680.
+- 3200 px por nivel, seis cajas y dos ocultas en cada uno; 18 IDs únicos conservados. Distribuciones de enemigos propias: 7/8/9 enemigos iniciales.
+
+## Ejecutado en navegador real
+
 - `node --check` sobre los doce módulos ES: sintaxis válida.
-- Chromium real mediante Playwright, escritorio 1280×720/800 y móvil táctil 844×390 (DPR 2), además de 390×844 vertical.
-- Carga del sitio y los 17 assets: sin errores de aplicación, consola ni respuestas HTTP fallidas.
-- Movimiento, disparo mantenido, doble salto; inspección del motor real confirmó coyote, rechazo de tercer salto y buffer al aterrizar.
-- Plataforma móvil transportó a Valentina 32,28 px en 30 pasos; los pies conservaron exactamente la altura de la plataforma.
-- Dos/cuatro contactos simultáneos reales vía protocolo táctil de Chromium: correr, disparar, saltar y PAC, con pointerId distintos.
-- Teclado + toque en la misma acción: cancelar el toque conserva la tecla; soltar la tecla libera la acción.
-- Blur limpia ambas fuentes y pausa; reanudar no deja movimiento retenido. Aviso vertical y continuar sin scroll/zoom de página.
-- BUSCA reveló caja/plataforma secreta; recoger y volver a abrir el mismo ID mantuvo el contador en 1.
-- Los cuatro poderes activaron sus tiempos (10/10/8 s), barras de HUD y protección de un golpe/+1 corazón.
-- Caída con un corazón y Aria fuera del mundo: retorno a x=1030 con cuatro corazones, Aria cercana y cooldowns en cero; caja recogida conservada.
-- Disparos frontales bloquearon un guardia sin quitar salud; PAC retiró coraza, causó daño y dejó aturdimiento visible.
-- Pisotón eliminó un Patrol sin perder corazones y provocó rebote; Frenzy eliminó un Shield; Escudo Corazón absorbió el primer golpe y el siguiente sí restó salud.
-- Recorridos con teclado por plataformas, huecos, oleadas y transiciones entre niveles; se comprobó también muerte/reintento durante encuentros.
-- Conteo de datos en el navegador: tres recorridos de 3200 px; seis cajas y dos ocultas por nivel; 18 IDs únicos; inicio + tres checkpoints cada uno.
-- Guardián completo en navegador móvil usando solo J/K/L/I, sin cajas, poderes ni corazones extra: fases 1→2→3→derrota, dos corazones restantes y cero reintentos.
-- Apertura de Caja Maestra al caminar a ella, convergencia, 55 confetis/56 chispas de fuegos, pase y dedicatoria visibles en móvil y escritorio.
-- Antes de activar la celebración: cero iframe/audio local. Tras pulsar, iframe oficial `WO5R0arTKXA`; ninguna petición MP3 ni error HTTP/consola.
-- Rejugar elimina el iframe y limpia las cajas; mute se conserva al recargar la página.
+- Chromium mediante Playwright: escritorio 1280×720 y móvil táctil 844×390 (DPR 2); carga del sitio y sus 17 assets sin errores de aplicación ni respuestas HTTP fallidas.
+- Cruzados los 15 huecos principales mediante teclado y salto/doble salto base, sin poderes, caídas ni reintentos. En backstage también se comprobó la conexión mediante puente móvil y bajada a la arena.
+- Alcanzadas las 42 plataformas adicionales desde superficies previas del propio nivel con salto/doble salto; los secretos se revelaron con BUSCA. El peldaño del cine admite un salto simple.
+- Abiertas individualmente las 18 cajas por contacto después de saltar desde una superficie previa, incluidas las seis ocultas reveladas con BUSCA; ningún salto requirió Turbo.
+- Las seis plataformas móviles transportan a Valentina manteniendo sus pies exactamente en la superficie. En un segundo, puente Neón: +36,36 px horizontales; ascensor torre: +28,69 px verticales; elevador cables: +23,30 px verticales; puente de escena: +25,82 px horizontales. También se comprobaron ascensor club y elevador tramoya.
+- Activados al caminar los nueve checkpoints adicionales y provocada una caída en cada uno: retorno a las coordenadas de la tabla, cuatro corazones, Aria cercana y cooldowns en cero. Las banderas y su efecto respetan también la altura de cada superficie.
+- Inspección visual de los tres temas, secretos altos y checkpoints; sin errores de consola.
 
-Las posiciones cercanas a cajas/checkpoints y al jefe se prepararon con DevTools
-sobre `Game.world`; las habilidades, física y transiciones usaron el motor y los
-controles reales. No se añadieron tests, mocks ni un modo alternativo de simulación.
+Las posiciones de partida de cada salto/caja y los accesos a checkpoints se
+prepararon mediante DevTools sobre `Game.world`; para aislar la accesibilidad se
+retiraron los enemigos y se despejaron las puertas de esos tramos. Movimiento,
+colisiones, revelado, premios y reaparición se ejecutaron con el motor y las
+entradas reales. El reloj del navegador se adelantó ejecutando todos sus frames;
+no se añadieron tests, mocks, otra física ni modos de juego de validación.
+
+## Jefe y canción
+
+- Arena preparada desde el checkpoint final; combate íntegro con contactos táctiles simultáneos reales vía CDP (DISPARAR sostenido + AU PIED/PAC/BUSCA).
+- Victoria pasando por las tres fases, sin cajas, poderes ni corazones extra, con dos corazones restantes y cero reintentos.
+- Fase 2: una mordida PAC abrió la coraza y el disparo sostenido agotó sus seis puntos de fase dentro de los 4,5 s de apertura. Se mantuvo la cadencia existente de una nota cada 1,75 s, sin ráfagas; no fue necesario modificar el jefe ni añadir excepciones defensivas.
+- Caminata hasta la Caja Maestra y final visible en móvil; antes del gesto de celebración, cero iframes. Tras pulsar, iframe `https://www.youtube-nocookie.com/embed/XdLmXLk5ItA?playsinline=1&rel=0`, sin petición MP3.
+- Verificación HTTP directa del [oEmbed oficial de YouTube](https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=XdLmXLk5ItA&format=json): título «Arde Bogotá - Señor Herrero (Lyric Video)», autor `ArdeBogotaVEVO`. `src/config.js` sigue siendo la única fuente editable del vídeo.
 
 ## Recorrido del revisor
-1. Pulsa Start; mantén derecha + disparar, salta dos veces y prueba PAC contra guardias.
-2. Usa BUSCA cerca de los destellos turquesa; salta a la plataforma revelada y abre su caja.
-3. En los drones, pulsa AU PIED cuando se acerquen las notas; observa su rebote al emisor.
-4. Cruza una bandera y déjate caer: Aria, corazones y órdenes deben recuperarse juntos.
-5. Completa las tres zonas de oleadas, avanza y repite en Neón/backstage.
-6. Jefe: refleja tres notas; rompe coraza con PAC y dispara; revela núcleo con BUSCA y dispara.
-7. Camina hasta la Caja Maestra, activa la canción y comprueba pase, dedicatoria y rejugar.
+
+1. Arranca el servidor y pulsa Start; corre, dispara y prueba el doble salto por las terrazas de Verano.
+2. Usa BUSCA cerca de (500, 118) y (1370, 104), sube y abre las cajas; completa las tres puertas.
+3. En Neón, cruza las azoteas y prueba puente/ascensores; busca sobre el rótulo (830, 64) y junto al club (2075, 70).
+4. En backstage, sigue las pasarelas ascendentes, busca en (1180, 88) y (2050, 52) y baja a la arena. Déjate caer tras una bandera elevada para comprobar su reaparición.
+5. En móvil horizontal, mantén DISPARAR: refleja notas con AU PIED, rompe coraza con PAC y revela núcleo con BUSCA. Abre la Caja Maestra y activa la celebración para comprobar la canción.
 
 ## Límites
-- Emulación táctil de Chromium, no dispositivo físico iOS/Safari. La reproducción real del vídeo depende de YouTube y de la conexión del destinatario.
-- La duración de 8–10 min es orientativa según exploración y reintentos; no se ha cronometrado una primera partida humana en móvil.
+
+- Emulación táctil de Chromium, no dispositivo físico iOS/Safari. La reproducción del vídeo depende de YouTube y de la conexión del destinatario.
+- Los recorridos nuevos se verificaron por tramos, no en una partida humana continua con todas las oleadas; un recorrido automático de combate no completó Neón. No se ha cronometrado una primera partida móvil de 8–10 min.
 - Pages aún no publicado: corresponde al PR/merge del coordinador, sin push desde este worktree.

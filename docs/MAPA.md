@@ -14,7 +14,7 @@
 - `src/physics.js`: AABB, centros/distancias, movimiento gravitatorio y transporte por plataformas. Reutilizar siempre.
 - `src/input.js`: unión teclado + `Map<pointerId, action>`, flancos de pulsación y liberación independiente por fuente.
 - `src/audio.js`: sintetizador Web Audio original, música/SFX, desbloqueo por gesto y mute persistente.
-- `src/levels.js`: tres recorridos de 3200 px, plataformas, tres encuentros, tres checkpoints adicionales y seis cajas por nivel.
+- `src/levels.js`: tres recorridos independientes de 3200 px: terrazas accesibles, azoteas con ascensores y pasarelas ascendentes; tres encuentros, tres checkpoints adicionales y seis cajas por nivel.
 - `src/entities.js`: Valentina, Aria, poderes y cuatro arquetipos. Hopper reutiliza el sprite Patrol con efecto eléctrico.
 - `src/boss.js`: Guardián con fases de reflejo, coraza y núcleo; solo usa las habilidades base.
 - `src/game.js`: único mundo mutable, estados, oleadas, proyectiles, cajas idempotentes y restauración atómica de checkpoint.
@@ -25,6 +25,7 @@
 
 ## 3. Índice de decisiones vigentes
 - D-001: arcade estático, un mundo/solver, entrada por fuentes, checkpoints atómicos y audio por gesto -> docs/decisiones/001-arquitectura-arcade-estatico.md
+- D-002: recorridos declarativos independientes, secretos y encuentros propios; alturas alcanzables con las habilidades base -> docs/decisiones/002-recorridos-independientes.md
 
 ## 4. Invariantes y verificación
 - Pausa manual, blur y pestaña oculta limpian entradas y reloj; reanudar requiere gesto explícito.
@@ -32,7 +33,7 @@
 - Checkpoint restaura juntas Valentina, Aria, corazones, cooldowns, enemigos, plataformas, secretos y jefe; sin reotorgar cajas.
 - Aria se recupera junto a Valentina si cae, queda atrás o fuera de cámara. PAC alcanza objetivos cercanos mediante AABB compartida.
 - El Guardián es vencible sin cajas: AU PIED refleja; PAC abre coraza; BUSCA revela el núcleo durante siete segundos.
-- Audio local solo si `localAudioUrl` está configurado. YouTube oficial `WO5R0arTKXA`, creado tras pulsar el botón del final.
+- Audio local solo si `localAudioUrl` está configurado. YouTube oficial `XdLmXLk5ItA` (Señor Herrero, ArdeBogotaVEVO), creado tras pulsar el botón del final.
 - Verificación real y pasos reproducibles: `docs/VALIDACION.md`. Sin suites de mocks ni tests de textos.
 
 ## 5. Producción y despliegue
