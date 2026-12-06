@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#141322" />
+    <meta property="og:title" content="Misión Secreta · Pulsa Start" />
+    <meta
+      property="og:description"
+      content="Una chica. Una Malinois. Una caja que lo cambia todo. ¿Preparada para la misión?"
+    />
+    <meta property="og:type" content="website" />
+    <title>Misión Secreta · Pulsa Start</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='27'%3E✨%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main id="arcade" aria-label="Misión secreta de Valentina y Aria">
+      <div id="screen">
+        <canvas
+          id="game"
+          width="480"
+          height="270"
+          aria-label="Juego arcade. Usa las flechas o A y D para moverte, Espacio para saltar, J para disparar y K, L, I para las órdenes de Aria."
+        ></canvas>
+        <header id="hud" hidden>
+          <div class="hud-left">
+            <span id="hearts" aria-label="Corazones"></span
+            ><span id="stage-name"></span>
+          </div>
+          <div class="hud-right">
+            <span id="box-count">✦ 00/18</span
+            ><button
+              id="mute"
+              aria-label="Silenciar sonido"
+              aria-pressed="false"
+            >
+              SONIDO ON</button
+            ><button id="pause" aria-label="Pausar">Ⅱ</button>
+          </div>
+          <div id="power-bars"></div>
+        </header>
+        <div id="toast" role="status" aria-live="polite"></div>
+        <section id="title" class="overlay">
+          <div class="title-copy">
+            <p class="eyebrow">UNA AVENTURA PARA DOS · EDICIÓN CUMPLEAÑOS</p>
+            <h1>
+              MISIÓN<br /><span>SECRETA</span><b>VALENTINA <i>&</i> ARIA</b>
+            </h1>
+            <p class="intro">
+              El mejor equipo. Una última caja.<br />Lo que hay dentro… tendrás
+              que descubrirlo.
+            </p>
+            <button id="start" class="primary" disabled>
+              CARGANDO MISIÓN…
+            </button>
+            <p id="load-status" role="status">
+              Preparando el mundo pixel a pixel
+            </p>
+            <p class="keys">
+              ← → / A D · ESPACIO saltar · J disparar<br />K
+              <strong>PAC</strong> · L <strong>AU PIED</strong> · I
+              <strong>BUSCA</strong> · P pausa
+            </p>
+          </div>
+          <div class="title-art" aria-hidden="true">
+            <div class="orbit"></div>
+            <img
+              class="hero-val"
+              src="assets/sprites/valentina_idle.png"
+              alt=""
+            /><img
+              class="hero-aria"
+              src="assets/sprites/aria_run.png"
+              alt=""
+            /><span class="secret-label"
+              >OBJETIVO: CAJA MAESTRA<br />COMPAÑERA: INSEPARABLE</span
+            >
+          </div>
+          <span class="edition">01 / 03 · NINGUNA MISIÓN SE HACE SOLA</span>
+        </section>
+        <section id="pause-panel" class="overlay modal" hidden>
+          <div class="panel">
+            <p class="eyebrow">UN RESPIRO</p>
+            <h2>Misión en pausa</h2>
+            <p>Aria te espera. Vuelve cuando quieras.</p>
+            <button id="resume" class="primary">CONTINUAR</button>
+            <p class="keys">
+              Mover ← → · Saltar Espacio · Disparar J<br />PAC K · AU PIED L ·
+              BUSCA I
+            </p>
+          </div>
+        </section>
+        <section id="transition" class="overlay modal" hidden>
+          <div class="panel">
+            <p class="eyebrow">BUEN TRABAJO, EQUIPO</p>
+            <h2 id="transition-title"></h2>
+            <p id="transition-copy"></p>
+            <button id="next-stage" class="primary">SIGUIENTE MISIÓN →</button>
+          </div>
+        </section>
+        <section
+          id="finale"
+          class="overlay"
+          hidden
+          aria-label="Tu sorpresa de cumpleaños"
+        ></section>
+        <div id="controls" hidden aria-label="Controles táctiles">
+          <div class="dpad">
+            <button data-action="left" aria-label="Izquierda">◀</button
+            ><button data-action="right" aria-label="Derecha">▶</button>
+          </div>
+          <div class="commands">
+            <button data-action="pac">
+              <b>PAC</b><small>MORDER · K</small
+              ><span class="cooldown"></span></button
+            ><button data-action="defend">
+              <b>AU PIED</b><small>ESCUDO · L</small
+              ><span class="cooldown"></span></button
+            ><button data-action="search">
+              <b>BUSCA</b><small>OLFATEAR · I</small
+              ><span class="cooldown"></span>
+            </button>
+          </div>
+          <div class="actions">
+            <button data-action="jump" aria-label="Saltar">SALTAR</button
+            ><button data-action="shoot" aria-label="Disparar">DISPARAR</button>
+          </div>
+        </div>
+      </div>
+      <section id="orientation" hidden>
+        <div class="rotate-icon">↻</div>
+        <h2>Un mundo más ancho</h2>
+        <p>Gira el móvil en horizontal<br />para jugar con Valentina y Aria.</p>
+        <button id="portrait-continue" class="primary">JUGAR ASÍ</button>
+      </section>
+      <div id="fatal" role="alert" hidden>
+        <h2>No hemos podido arrancar</h2>
+        <p id="fatal-message"></p>
+        <button onclick="location.reload()">VOLVER A INTENTAR</button>
+      </div>
+    </main>
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>

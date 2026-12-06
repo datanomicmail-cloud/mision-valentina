@@ -1,0 +1,44 @@
+// Edita aquí el regalo y todos los textos de la pantalla final.
+export const config = {
+  names: { player: "Valentina", dog: "Aria" },
+  finale: {
+    eyebrow: "MISIÓN CUMPLIDA · LA SORPRESA ERA PARA TI",
+    title: "¡Feliz cumpleaños, Valentina!",
+    dedication:
+      "Por todas las aventuras que nos quedan. Por las canciones a pleno pulmón, los saltos sin miedo y los caminos que siempre son mejores contigo. Esta vez la última caja guarda una noche para recordar.",
+    signature: "Con todo mi amor. Y un lametón de Aria. ♡",
+    passLabel: "PASE VIP DORADO · UNA NUEVA AVENTURA",
+    artist: "ARDE BOGOTÁ",
+    date: "25 / 26 de junio de 2027",
+    city: "Valencia",
+    passFooter: "TÚ + YO · CANTAR HASTA QUEDARNOS SIN VOZ",
+    songTitle: "Señor Herrero",
+    musicSubtitle: "La banda sonora de nuestra próxima misión.",
+    musicButton: "ACTIVAR LA CELEBRACIÓN ♫",
+    collectionSubtitle:
+      "{count}/18 cajas encontradas · La mejor recompensa es vivirlo juntas.",
+    youtubeVideoId: "WO5R0arTKXA",
+    localAudioUrl: "", // Opcional: 'assets/audio/senor-herrero.mp3'. No se busca si está vacío.
+    replayButton: "VOLVER A JUGAR ↻",
+  },
+  width: 480,
+  height: 270,
+  physics: {
+    step: 1 / 60,
+    maxSteps: 4,
+    maxDelta: 0.05,
+    gravity: 700,
+    speed: 100,
+    acceleration: 900,
+    jump: 264,
+    coyote: 0.1,
+    jumpBuffer: 0.12,
+  },
+  aria: {
+    pacCooldown: 2.2,
+    defendCooldown: 5,
+    defendDuration: 3.5,
+    searchCooldown: 3,
+  },
+  powers: { triple: 10, turbo: 10, frenzy: 8 },
+};

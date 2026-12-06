@@ -1,20 +1,41 @@
-# MAPA de Arquitectura Viva — mision-valentina (máx. 180 líneas)
+# MAPA de Arquitectura Viva — mision-valentina
 
-> Foto actual del sistema. **Edita en sitio** cuando cambie la arquitectura; nunca acumules historial aquí.
+## 1. Propósito y arranque real
+- Regalo arcade mobile-first: Valentina y Aria superan tres niveles y un jefe para abrir una sorpresa editable.
+- Stack: HTML/CSS + Canvas 2D + módulos ES + Web Audio. Sitio estático; no necesita BD ni backend.
+- Arranque completo desde la raíz: `python -m http.server 4173 --bind 127.0.0.1`.
+- URL local: `http://127.0.0.1:4173`. No abrir con `file://` (restricción de módulos ES).
+- No hay instalación, compilación, librerías de runtime ni peticiones de audio local por defecto.
 
-## 1. Propósito y Arranque Real (Local)
-- **Qué resuelve:** Por definir.
-- **Stack:** BD (...) · Backend (...) · Frontend (...)
-- **Levantar stack completo en local:** `...`
-- **URLs locales:** Frontend `http://localhost:...` · Backend `http://localhost:...`
+## 2. Módulos y piezas canónicas
+- `index.html` / `styles.css`: shell, título sin spoilers, HUD, controles, pausa, orientación y pase final.
+- `src/config.js`: textos del regalo, pase, canción/MP3, nombres, física y cooldowns; editar aquí.
+- `src/assets.js`: única carga de los PNG/JPG, dibujo bottom-center con flip y fallback Canvas explícito.
+- `src/physics.js`: AABB, centros/distancias, movimiento gravitatorio y transporte por plataformas. Reutilizar siempre.
+- `src/input.js`: unión teclado + `Map<pointerId, action>`, flancos de pulsación y liberación independiente por fuente.
+- `src/audio.js`: sintetizador Web Audio original, música/SFX, desbloqueo por gesto y mute persistente.
+- `src/levels.js`: tres recorridos de 3200 px, plataformas, tres encuentros, tres checkpoints adicionales y seis cajas por nivel.
+- `src/entities.js`: Valentina, Aria, poderes y cuatro arquetipos. Hopper reutiliza el sprite Patrol con efecto eléctrico.
+- `src/boss.js`: Guardián con fases de reflejo, coraza y núcleo; solo usa las habilidades base.
+- `src/game.js`: único mundo mutable, estados, oleadas, proyectiles, cajas idempotentes y restauración atómica de checkpoint.
+- `src/renderer.js`: parallax sin costuras, sprites reales, efectos, plataformas y barra del jefe. No modifica física.
+- `src/finale.js`: convergencia de cajas, fuegos/confeti, dedicatoria, pase animado y reproductor tras gesto.
+- `src/main.js`: integración DOM y bucle fijo 1/60 s; dt máximo 0,05 s y máximo cuatro pasos por frame.
+- `assets/sprites/*.png` / `assets/bg/*.jpg`: 14 sprites transparentes y tres fondos reales, incluidos en Git.
 
-## 2. Mapa de Módulos y Piezas Canónicas (Reutilizar siempre)
-- *(Registra aquí clientes, servicios, modelos y componentes base para no duplicarlos)*
+## 3. Índice de decisiones vigentes
+- D-001: arcade estático, un mundo/solver, entrada por fuentes, checkpoints atómicos y audio por gesto -> docs/decisiones/001-arquitectura-arcade-estatico.md
 
-## 3. Índice de Decisiones Vigentes (Anti-Regresión)
-> Solo decisiones `vigentes` (1 línea cada una). Si una nueva sustituye a otra, retira la antigua de esta lista.
-- *(Ninguna registrada aún — ver plantilla en `docs/decisiones/000-plantilla.md`)*
+## 4. Invariantes y verificación
+- Pausa manual, blur y pestaña oculta limpian entradas y reloj; reanudar requiere gesto explícito.
+- 18 IDs de caja estables (seis por nivel, dos ocultas), Set persistente entre checkpoints; nueva partida lo limpia.
+- Checkpoint restaura juntas Valentina, Aria, corazones, cooldowns, enemigos, plataformas, secretos y jefe; sin reotorgar cajas.
+- Aria se recupera junto a Valentina si cae, queda atrás o fuera de cámara. PAC alcanza objetivos cercanos mediante AABB compartida.
+- El Guardián es vencible sin cajas: AU PIED refleja; PAC abre coraza; BUSCA revela el núcleo durante siete segundos.
+- Audio local solo si `localAudioUrl` está configurado. YouTube oficial `WO5R0arTKXA`, creado tras pulsar el botón del final.
+- Verificación real y pasos reproducibles: `docs/VALIDACION.md`. Sin suites de mocks ni tests de textos.
 
-## 4. Producción y Despliegue
-- **Entorno:** ...
-- **Comando oficial de deploy (solo desde `main` == `origin/main`):** `...`
+## 5. Producción y despliegue
+- Destino: GitHub Pages estático, raíz del proyecto. Todas las rutas son relativas; `.nojekyll` incluido.
+- Publicación oficial: tras PR y merge en `main == origin/main`, Pages sirve la rama `main`, carpeta `/ (root)`.
+- No hay comando de build. Esta entrega no ejecuta push ni publica; la URL de producción se registra al activar Pages.
