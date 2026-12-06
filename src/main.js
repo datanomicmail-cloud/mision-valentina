@@ -1,0 +1,243 @@
+import { config } from "./config.js";
+import { loadAssets } from "./assets.js";
+import { Audio } from "./audio.js";
+import { Input } from "./input.js";
+import { Game } from "./game.js";
+import { Renderer } from "./renderer.js";
+import { showFinale } from "./finale.js";
+import { levels } from "./levels.js";
+
+const $ = (id) => document.getElementById(id),
+  audio = new Audio(),
+  renderer = new Renderer($("game"));
+const team = document.querySelector("h1 b");
+team.replaceChildren(
+  document.createTextNode(`${config.names.player.toUpperCase()} `),
+);
+const ampersand = document.createElement("i");
+ampersand.textContent = "&";
+team.append(
+  ampersand,
+  document.createTextNode(` ${config.names.dog.toUpperCase()}`),
+);
+let last = 0,
+  accumulator = 0,
+  toastUntil = 0,
+  portraitAccepted = false;
+const resetClock = () => {
+  last = 0;
+  accumulator = 0;
+};
+const input = new Input(
+  $("controls"),
+  () => audio.unlock(),
+  () => {
+    game.togglePause();
+    resetClock();
+  },
+);
+function onEvent(type, value) {
+  if (type === "message") {
+    const [text, seconds = 3] = value;
+    $("toast").textContent = text;
+    toastUntil = performance.now() + seconds * 1000;
+    $("toast").classList.add("visible");
+  }
+  if (type === "pause") {
+    $("pause-panel").hidden = !value;
+    $("controls").hidden = value;
+    $("pause").textContent = value ? "▶" : "Ⅱ";
+    resetClock();
+  }
+  if (type === "stage") {
+    $("stage-name").textContent =
+      `0${value + 1} · ${levels[value].name.toUpperCase()}`;
+  }
+  if (type === "state") {
+    const playing = ["PLAYING", "BOSS_DEFEAT"].includes(value);
+    $("title").hidden = value !== "TITLE";
+    $("hud").hidden = !playing;
+    $("controls").hidden = !playing;
+    $("transition").hidden = value !== "STAGE_CLEAR";
+    $("pause-panel").hidden = true;
+    if (value === "STAGE_CLEAR") {
+      $("transition-title").textContent = `${game.world.level.name} ✓`;
+      $("transition-copy").textContent =
+        `${game.collected.size}/18 cajas · Siguiente: ${levels[game.world.level.stage + 1].name}. Las dos estáis listas.`;
+      audio.sfx("checkpoint");
+    }
+    if (value === "FINALE") {
+      toastUntil = 0;
+      showFinale(
+        $("finale"),
+        audio,
+        () => {
+          audio.unlock();
+          game.start();
+          resetClock();
+        },
+        game.collected.size,
+      );
+    }
+    resetClock();
+  }
+}
+// Exportación del motor real para inspección en DevTools; no hay otro estado de simulación.
+export const game = new Game(audio, input, onEvent);
+const updateMute = () => {
+  $("mute").textContent = audio.muted ? "SONIDO OFF" : "SONIDO ON";
+  $("mute").setAttribute("aria-pressed", String(audio.muted));
+  $("mute").setAttribute(
+    "aria-label",
+    audio.muted ? "Activar sonido" : "Silenciar sonido",
+  );
+};
+$("start").addEventListener("click", () => {
+  audio.unlock();
+  game.start();
+  $("start").blur();
+  resetClock();
+});
+$("pause").addEventListener("click", () => {
+  game.togglePause();
+  $("pause").blur();
+});
+$("resume").addEventListener("click", () => {
+  audio.unlock();
+  game.togglePause(false);
+  $("resume").blur();
+});
+$("next-stage").addEventListener("click", () => {
+  audio.unlock();
+  game.nextStage();
+  $("next-stage").blur();
+});
+$("mute").addEventListener("click", () => {
+  audio.unlock();
+  audio.toggle();
+  updateMute();
+  $("mute").blur();
+});
+updateMute();
+window.addEventListener("blur", () => {
+  game.togglePause(true);
+  input.clear();
+  resetClock();
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    game.togglePause(true);
+    input.clear();
+    resetClock();
+  }
+});
+function orientation() {
+  const portrait =
+    matchMedia("(orientation: portrait)").matches &&
+    matchMedia("(pointer: coarse)").matches;
+  $("orientation").hidden = !portrait || portraitAccepted;
+  if (portrait && !portraitAccepted) {
+    game.togglePause(true);
+    input.clear();
+  }
+  resetClock();
+}
+$("portrait-continue").addEventListener("click", () => {
+  portraitAccepted = true;
+  $("orientation").hidden = true;
+  audio.unlock();
+  if (game.paused) game.togglePause(false);
+  resetClock();
+});
+window.addEventListener("resize", orientation);
+orientation();
+document.addEventListener("gesturestart", (event) => event.preventDefault());
+document.addEventListener("contextmenu", (event) => event.preventDefault());
+function hud(now) {
+  const p = game.world.player;
+  $("hearts").textContent =
+    "♥".repeat(Math.max(0, p.hearts)) + "♡".repeat(Math.max(0, 4 - p.hearts));
+  $("hearts").setAttribute("aria-label", `${p.hearts} de 4 corazones`);
+  $("box-count").textContent =
+    `✦ ${String(game.collected.size).padStart(2, "0")}/18`;
+  $("toast").classList.toggle(
+    "visible",
+    now < toastUntil && !game.paused && game.state !== "FINALE",
+  );
+  const active = Object.entries(p.powers).filter(([, time]) => time > 0),
+    names = { triple: "TRIPLE", turbo: "TURBO", frenzy: "ARIA FRENZY" };
+  $("power-bars").replaceChildren(
+    ...active.map(([power, time]) => {
+      const row = document.createElement("div");
+      row.className = "power";
+      const text = document.createElement("span");
+      text.textContent = `${names[power]} ${Math.ceil(time)}s`;
+      const bar = document.createElement("i");
+      bar.style.width = `${(time / config.powers[power]) * 100}%`;
+      row.append(bar, text);
+      return row;
+    }),
+  );
+  if (p.heartShield) {
+    const shield = document.createElement("div");
+    shield.className = "power";
+    shield.textContent = "♡ ESCUDO CORAZÓN";
+    $("power-bars").append(shield);
+  }
+  for (const button of document.querySelectorAll(".commands button")) {
+    const action = button.dataset.action,
+      max = {
+        pac: config.aria.pacCooldown,
+        defend: config.aria.defendCooldown,
+        search: config.aria.searchCooldown,
+      }[action];
+    const remaining = game.world.aria.cooldowns[action];
+    button.querySelector(".cooldown").style.height =
+      `${(remaining / max) * 100}%`;
+    button.setAttribute(
+      "aria-label",
+      `${button.querySelector("b").textContent}: ${remaining > 0 ? `${remaining.toFixed(1)} segundos para recargar` : "disponible"}`,
+    );
+  }
+}
+let hudTime = 0;
+function frame(now) {
+  const dt = last
+    ? Math.min(config.physics.maxDelta, Math.max(0, (now - last) / 1000))
+    : 0;
+  last = now;
+  if (!game.paused) {
+    accumulator += dt;
+    let steps = 0;
+    while (
+      accumulator >= config.physics.step &&
+      steps < config.physics.maxSteps
+    ) {
+      accumulator -= config.physics.step;
+      steps++;
+      game.update(config.physics.step);
+    }
+    if (steps === config.physics.maxSteps) accumulator = 0;
+  } else accumulator = 0;
+  renderer.draw(game);
+  audio.update();
+  if (now - hudTime > 80) {
+    hud(now);
+    hudTime = now;
+  }
+  requestAnimationFrame(frame);
+}
+try {
+  const missing = await loadAssets();
+  $("start").disabled = false;
+  $("start").textContent = "PULSA START →";
+  $("load-status").textContent = missing.length
+    ? "Modo seguro de gráficos activo. La misión está lista."
+    : "18 CAJAS · 3 MISIONES · 1 GRAN SECRETO";
+  requestAnimationFrame(frame);
+} catch (error) {
+  console.error("No se pudo iniciar la misión", error);
+  $("fatal").hidden = false;
+  $("fatal-message").textContent =
+    "Recarga la página para volver a preparar la misión.";
+}
