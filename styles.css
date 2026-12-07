@@ -376,11 +376,11 @@ h1 i {
   gap: 6px;
   align-items: center;
 }
-/* Joystick horizontal: píldora translúcida y knob luminoso que sigue al dedo (--knob). */
+/* Joystick 2D: píldora translúcida; el knob sigue al dedo a izquierda/derecha y hacia abajo (--knob-x/--knob-y). */
 #controls .move-pad {
   flex: 0 0 156px;
   width: 156px;
-  height: 62px;
+  height: 70px;
   min-height: 0;
   padding: 0;
   border-radius: 999px;
@@ -405,14 +405,28 @@ h1 i {
   transform: translateY(-50%);
   background: linear-gradient(90deg, #83ead100, #83ead140, #83ead100);
 }
+#controls .move-pad::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  width: 0;
+  height: 0;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: #83ead155;
+}
+#controls .move-pad.down::after {
+  border-top-color: #83ead1;
+}
 .move-knob {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 46px;
-  height: 46px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  transform: translate(calc(-50% + var(--knob, 0px)), -50%);
+  transform: translate(calc(-50% + var(--knob-x, 0px)), calc(-50% + var(--knob-y, 0px)));
   transition:
     transform 70ms ease-out,
     box-shadow 120ms;
@@ -424,7 +438,8 @@ h1 i {
   pointer-events: none;
 }
 .move-pad.left .move-knob,
-.move-pad.right .move-knob {
+.move-pad.right .move-knob,
+.move-pad.down .move-knob {
   opacity: 1;
   box-shadow:
     0 0 20px #83ead1cc,

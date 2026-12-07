@@ -194,22 +194,25 @@ export function drawPlatform(ctx, w, p) {
       ctx.fill();
     }
   } else if (p.breakable) {
+    // Teselado en columnas y filas: muros altos (cámaras) quedan cubiertos de arriba abajo.
     const step = Math.max(16, Math.min(p.w, p.h));
-    const count = Math.max(1, Math.round(p.w / step));
-    const cellW = p.w / count;
+    const count = Math.max(1, Math.round(p.w / step)),
+      rows = Math.max(1, Math.round(p.h / step));
+    const cellW = p.w / count,
+      cellH = p.h / rows;
     if (p.hp === 1) {
       ctx.shadowColor = "#ffe28a";
       ctx.shadowBlur = 8;
     }
-    for (let i = 0; i < count; i++) {
-      drawSprite(
-        ctx,
-        "breakable_block",
-        p.x + cellW * (i + 0.5),
-        p.y + p.h,
-        Math.min(p.h, cellW * 1.05),
-      );
-    }
+    for (let r = 0; r < rows; r++)
+      for (let i = 0; i < count; i++)
+        drawSprite(
+          ctx,
+          "breakable_block",
+          p.x + cellW * (i + 0.5),
+          p.y + cellH * (r + 1),
+          Math.min(cellH, cellW * 1.05),
+        );
     ctx.shadowBlur = 0;
   } else if (p.lily) {
     ctx.fillStyle = "#5c9b73";
@@ -304,16 +307,19 @@ export function drawPlatform(ctx, w, p) {
         ctx.lineTo(x, p.y + p.h - 1);
         ctx.stroke();
       }
-      if (p.crumble) {
-        ctx.strokeStyle = "#ff91c8";
-        ctx.setLineDash([5, 4]);
-        ctx.strokeRect(p.x + 1, p.y + 1, p.w - 2, p.h - 2);
-      }
       if (p.motion) {
         ctx.fillStyle = "#fff2b0";
         ctx.fillRect(p.x + 5, p.y + 5, 3, 2);
         ctx.fillRect(p.x + p.w - 8, p.y + 5, 3, 2);
       }
+    }
+    if (p.crumble) {
+      // Superficie frágil (rótulo o tablón): contorno discontinuo en todos los mundos.
+      ctx.strokeStyle = "#ff91c8";
+      ctx.lineWidth = 0.8;
+      ctx.setLineDash([5, 4]);
+      ctx.strokeRect(p.x + 1, p.y + 1, p.w - 2, p.h - 2);
+      ctx.setLineDash([]);
     }
     const shadow = ctx.createLinearGradient(0, p.y + 4, 0, p.y + p.h);
     shadow.addColorStop(0, "#080a1800");

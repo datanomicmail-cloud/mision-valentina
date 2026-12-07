@@ -6,6 +6,8 @@ export const center = (body) => body.x + body.w / 2;
 export const distance = (a, b) =>
   Math.hypot(center(a) - center(b), a.y + a.h / 2 - b.y - b.h / 2);
 export const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
+// Altura del arma de Valentina según su pose (de pie o agachada): origen del plasma y blanco enemigo.
+export const aimY = (body) => body.y + body.h * 0.41;
 export const activePlatform = (p) =>
   !p.broken && !p.collapsed && (!p.hidden || p.revealed);
 export const waterAt = (body, world) =>
@@ -33,10 +35,15 @@ export function moveBody(body, world, dt) {
   const water = waterAt(body, world);
   body.swimming = Boolean(water);
   if (water) {
-    // Resorte amortiguado hacia la superficie; el fondo usa el mismo solver.
-    const depth = body.y + body.h * 0.6 - water.y;
-    body.vy += (110 - depth * 20 - body.vy * 3.2) * dt;
-    body.vy = clamp(body.vy, -300, 100);
+    // Única física acuática: arrastre suave y flotación leve hacia la superficie con
+    // un vaivén; con `dive` (ABAJO mantenido) se desciende hasta el fondo sumergido.
+    const depth = body.y + body.h * 0.45 - water.y,
+      drag = Math.min(1, 2.6 * dt);
+    const target = body.dive
+      ? 78
+      : -clamp(depth * 1.6, 0, 55) + Math.sin(world.time * 3 + body.x * 0.05) * 6;
+    body.vy = clamp(body.vy + (target - body.vy) * drag, -320, 110);
+    body.vx -= body.vx * Math.min(1, 1.1 * dt);
   } else body.vy += config.physics.gravity * dt;
   body.y += body.vy * dt + (support?.dy || 0);
   body.grounded = false;
@@ -71,10 +78,12 @@ export function moveBody(body, world, dt) {
       body.vy = 0;
     }
   }
+  // Agarre automático salvo con ABAJO mantenido (`dive`) o durante el bloqueo de reenganche.
   if (
     body.canHang &&
     !body.grounded &&
     !body.swimming &&
+    !body.dive &&
     body.regrabLock <= 0
   ) {
     const bar = world.level.hangBars.find(

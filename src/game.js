@@ -52,7 +52,7 @@ export class Game {
         createEnemy(e.type, e.x, e.y, `stage-${index}-enemy-${i}`),
       ),
       tutorials,
-      boss: level.isFinalStage ? createBoss() : null,
+      boss: level.isFinalStage ? createBoss(level) : null,
       bossStarted: false,
       bullets: [],
       particles: [],

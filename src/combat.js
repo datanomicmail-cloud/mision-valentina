@@ -1,5 +1,11 @@
+import { config } from "./config.js";
 import { activePlatform, center, overlap } from "./physics.js";
 import { burst, impact } from "./effects.js";
+
+// Única entrada de carga ★ SÚPER (estrella, baja nueva o caja abierta); tope 100 %.
+export function gainSuper(world, amount) {
+  world.progress.superMeter = Math.min(100, world.progress.superMeter + amount);
+}
 
 export function contactEnemy(world, enemy) {
   const p = world.player;
@@ -79,7 +85,7 @@ export function hitEnemy(
     world.audio.sfx("boom");
     if (!world.progress.rewardedEnemies.has(enemy.id)) {
       world.progress.rewardedEnemies.add(enemy.id);
-      world.progress.superMeter = Math.min(100, world.progress.superMeter + 12);
+      gainSuper(world, config.superGain.enemy);
     }
   }
   return true;

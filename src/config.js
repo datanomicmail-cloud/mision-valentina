@@ -42,4 +42,6 @@ export const config = {
     searchCooldown: 3,
   },
   powers: { triple: 10, turbo: 10, frenzy: 8 },
+  // Carga ★ SÚPER en % (precisión decimal interna; el HUD muestra el entero).
+  superGain: { star: 1.5, enemy: 4, box: 6 },
 };

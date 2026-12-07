@@ -1,6 +1,7 @@
 import { config } from "./config.js";
 import {
   activePlatform,
+  aimY,
   center,
   clamp,
   distance,
@@ -12,12 +13,34 @@ import { burst, impact } from "./effects.js";
 import { hitEnemy, hitBlock } from "./combat.js";
 import { hitBoss } from "./boss.js";
 
+const STAND_H = 34,
+  CROUCH_H = 18;
+// Único helper de agacharse: conserva los pies y solo se levanta sin techo sólido encima.
+function setCrouch(world, p, crouch) {
+  if (p.crouching === crouch) return;
+  const feet = p.y + p.h,
+    h = crouch ? CROUCH_H : STAND_H;
+  if (
+    !crouch &&
+    world.platforms.some(
+      (s) =>
+        s.solid && activePlatform(s) && overlap({ x: p.x, y: feet - h, w: p.w, h }, s),
+    )
+  )
+    return;
+  p.crouching = crouch;
+  p.h = h;
+  p.y = feet - h;
+}
+
 export function createPlayer(spawn) {
   return {
     x: spawn.x,
     y: spawn.y,
     w: 17,
-    h: 34,
+    h: STAND_H,
+    crouching: false,
+    dive: false,
     vx: 0,
     vy: 0,
     grounded: false,
@@ -58,9 +81,11 @@ export function updatePlayer(world, input, dt) {
   const p = world.player,
     f = config.physics;
   const jump = input.consume("jump"),
+    down = input.down("down"),
     wasGrounded = p.grounded,
     wasSwimming = p.swimming;
-  const swimming = Boolean(waterAt(p, world));
+  const water = waterAt(p, world),
+    swimming = Boolean(water);
   p.invulnerable = Math.max(0, p.invulnerable - dt);
   p.shoot = Math.max(0, p.shoot - dt);
   p.regrabLock = Math.max(0, p.regrabLock - dt);
@@ -70,31 +95,54 @@ export function updatePlayer(world, input, dt) {
   if (p.grounded) p.jumps = 0;
   const turbo = p.powers.turbo > 0;
   const direction = Number(input.down("right")) - Number(input.down("left"));
-  const target = direction * f.speed * (swimming ? 0.8 : turbo ? 1.35 : 1);
-  p.vx += clamp(target - p.vx, -f.acceleration * dt, f.acceleration * dt);
+  // ABAJO: el solver lo lee como buceo en el agua y como "no engancharse" a barras.
+  p.dive = down;
+  setCrouch(world, p, down && p.grounded && !swimming && !p.hanging && !jump);
+  const target = p.crouching
+    ? 0
+    : direction * f.speed * (swimming ? 0.8 : turbo ? 1.35 : 1);
+  const accel = f.acceleration * (swimming ? 0.3 : 1) * dt;
+  p.vx += clamp(target - p.vx, -accel, accel);
   if (direction) p.facing = direction;
   // Un único flanco de salto, con precedencia excluyente colgada > nado > suelo/aire.
   if (p.hanging) {
     p.buffer = 0;
     const bar = world.level.hangBars.find((b) => b.id === p.hanging);
-    p.x = clamp(p.x + p.vx * dt, bar.x - p.w / 2, bar.x + bar.w - p.w / 2);
+    p.x += p.vx * dt;
     p.y = bar.y - 4;
     p.vy = 0;
     p.grounded = false;
-    if (jump) {
+    // ABAJO suelta en seco, SALTAR impulsa arriba/adelante y rebasar un extremo deja caer.
+    const beyond = center(p) < bar.x || center(p) > bar.x + bar.w;
+    if (down || jump || beyond) {
       p.hanging = null;
-      p.regrabLock = 0.25;
-      p.vy = -f.jump * 1.15;
-      p.jumps = 1;
-      world.audio.sfx("jump");
+      p.regrabLock = beyond && !down && !jump ? 0.3 : 0.35;
+      if (jump) {
+        p.vy = -f.jump * 0.92;
+        if (direction) p.vx = direction * f.speed;
+        p.jumps = 1;
+        world.audio.sfx("jump");
+      } else if (down) p.vy = 35;
     }
   } else if (swimming) {
     p.buffer = 0;
     p.jumps = 0;
     if (jump) {
-      p.vy = -290;
+      // Brazada ascendente; cerca de la superficie sirve para salir a muelles y barcas.
+      p.vy = p.y + p.h * 0.45 - water.y < 16 ? -300 : -170;
       world.audio.sfx("splash");
-      burst(world, center(p), p.y + p.h, "#9ef1e3", 10);
+      for (let i = 0; i < 7; i++)
+        world.particles.push({
+          kind: "bubble",
+          x: center(p) - p.facing * (6 + i * 2),
+          y: p.y + p.h * 0.6 + Math.random() * 6,
+          vx: -p.facing * (10 + Math.random() * 14),
+          vy: -20 - Math.random() * 25,
+          life: 0.9,
+          max: 0.9,
+          color: "#c8f4ef",
+          size: 0.8 + Math.random() * 1.4,
+        });
     }
   } else {
     p.buffer = jump ? f.jumpBuffer : Math.max(0, p.buffer - dt);
@@ -115,8 +163,10 @@ export function updatePlayer(world, input, dt) {
   if (!wasGrounded && p.grounded)
     burst(world, center(p), p.y + p.h, "#efd4ab", 8);
   if (wasSwimming !== p.swimming) {
+    // Chapoteo con gotas y onda al entrar o salir de la superficie.
     world.audio.sfx("splash");
-    burst(world, center(p), p.y + p.h * 0.7, "#a5e8e4", 14);
+    impact(world, center(p), p.y + p.h * 0.7, "#a5e8e4");
+    burst(world, center(p), p.y + p.h * 0.7, "#d6fbf6", 8);
   }
   if (p.swimming && Math.sin(world.time * 17) > 0.8)
     world.particles.push({
@@ -135,7 +185,7 @@ export function updatePlayer(world, input, dt) {
     p.shoot = legendary ? 0.13 : 0.17;
     world.audio.sfx("shoot");
     const x = center(p) + p.facing * 12,
-      y = p.y + 14,
+      y = aimY(p),
       speed = legendary ? 410 : 340,
       width = legendary ? 23 : 15,
       height = legendary ? 5 : 3;
