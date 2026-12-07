@@ -1,6 +1,6 @@
 # D-006 — Móvil, apuntado y recorrido continuo
 
-- **Estado:** vigente
+- **Estado:** vigente (joystick solo horizontal, 83 enemigos y clave de guardado sustituidos por D-007)
 - **Fecha:** 2026-12-07
 
 ## 1. Problema / medida real

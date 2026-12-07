@@ -1,6 +1,6 @@
 # D-004 — Edición Deluxe: cinco mundos y progreso persistente
 
-- **Estado:** vigente
+- **Estado:** vigente (reenganche, «sin botón de descenso» y carga +5/+12 sustituidos por D-007)
 - **Fecha:** 2026-12-07
 
 ## 1. Problema / medida real
