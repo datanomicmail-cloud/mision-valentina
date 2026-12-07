@@ -1,5 +1,9 @@
 # Progreso Reciente — mision-valentina (máx. 120 líneas · más reciente arriba)
 
+- 2026-12-07 · feat-tutorial-inicio · Añadida pantalla modal compacta `Guía de Misión` (`#tutorial-panel`) antes de empezar una partida nueva y accesible desde `¿CÓMO JUGAR?` en portada, detallando controles de Valentina y los tres comandos/mecánicas de Aria (sin interrumpir `CONTINUAR MISIÓN`).
+  Reutiliza `.overlay.modal` y `.panel` existentes con diseño responsive de 2 columnas sin scroll en móvil horizontal ni código duplicado.
+  Verificado en Chrome real escritorio (1280×720) y móvil horizontal (844×390) con 0 overflow y 0 errores JS.
+
 - 2026-12-07 · fix-balance-jefe-super · Guardián equilibrado a 18 HP (6 por fase, invulnerabilidad 0,22 s), reflejo AU PIED 3 HP, PAC 2 HP (6 s expuesto), BUSCA 9 s y bossHit +10 %/HP; ★ SÚPER (rayos perforantes y Cometa) atraviesa escudo, coraza y núcleo oculto infligiendo 2 HP por impacto.
   Eliminado el bloqueo que hacía 0 daño al activar ★ SÚPER contra el jefe; se reutiliza `hitBoss`/`gainSuper` sin rutas duplicadas.
   Verificado en Chrome real contra las 3 fases con y sin ★ SÚPER (0 errores JS/HTTP).

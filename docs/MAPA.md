@@ -7,7 +7,7 @@
 - URL: `http://127.0.0.1:4173`; esta entrega comprobada en 4196 (`python -m http.server 4196 --bind 127.0.0.1`). No abrir mediante `file://`.
 
 ## 2. Módulos y piezas canónicas
-- `index.html` / `styles.css`: portada sin spoilers, HUD, barra/botón SÚPER, pausa, orientación y pase final. En partida `#screen` es columna flex: canvas arriba y dock `#controls` (72 px en móvil) debajo, nunca encima del suelo.
+- `index.html` / `styles.css`: portada sin spoilers con guía modal de controles (`#tutorial-panel` antes de partida nueva o desde `¿CÓMO JUGAR?`), HUD, barra/botón SÚPER, pausa, orientación y pase final. En partida `#screen` es columna flex: canvas arriba y dock `#controls` (72 px en móvil) debajo, nunca encima del suelo.
 - `src/config.js`: textos del regalo, pase, MP3 por pista y del final, nombres, física, cooldowns y `superGain`; editar aquí.
 - `src/assets.js`: única carga de 28 PNG HD (incluye `valentina_hang_shoot`, `valentina_crouch`, `valentina_swim`, `aria_swim`, `aria_hang`) y seis JPG 1376×768, incluido CAC Valencia; sprites bottom-center, orientados a derecha y con flip.
 - `src/physics.js`: AABB, distancias, `aimY` para blancos y `muzzlePos` único para plasma/destello; solver por ejes de cuatro caras con movimiento relativo/subpasos y contactos simultáneos, única física acuática (arrastre, flotación, buceo con `dive`), agarre (salvo `dive`), transporte, trampolines y plataformas.

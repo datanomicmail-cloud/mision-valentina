@@ -973,10 +973,70 @@ h1 i {
   top: auto;
   bottom: 3%;
 }
-#new-game {
-  display: block;
+.title-secondary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-top: 10px;
+}
+#new-game,
+#how-to-play {
   font-size: clamp(9px, 1.1vw, 14px);
+}
+.tutorial-box {
+  width: min(94%, 760px);
+  padding: 2.2% 3%;
+  border: 1px solid #ffcf6a55;
+  border-radius: 10px;
+  background: #141322eb;
+  box-shadow: 0 12px 40px #0009;
+}
+.tutorial-box h2 {
+  font-size: clamp(18px, 3vw, 34px);
+  margin: 0.15em 0 0.45em;
+}
+.tutorial-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  text-align: left;
+}
+.tutorial-col {
+  background: #1d1a2fcc;
+  border: 1px solid #ffffff22;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.tutorial-col h3 {
+  margin: 0 0 6px;
+  font-size: clamp(10px, 1.25vw, 14px);
+  letter-spacing: 0.12em;
+  color: var(--mint);
+}
+.tutorial-col ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 5px;
+  font-size: clamp(9px, 1.1vw, 13px);
+  line-height: 1.35;
+  font-weight: 400;
+  color: #efe5d5;
+}
+.tutorial-col b,
+.tutorial-col strong {
+  color: var(--gold);
+  font-weight: 700;
+}
+.tutorial-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+.tutorial-actions .primary {
+  margin-top: 0;
 }
 @media (max-height: 450px) and (orientation: landscape) {
   #pause-panel .panel {
@@ -994,5 +1054,39 @@ h1 i {
   }
   .pause-actions button {
     padding: 8px;
+  }
+  .tutorial-box {
+    width: 96%;
+    padding: 10px 14px;
+  }
+  .tutorial-box .eyebrow {
+    margin: 0 0 2px;
+    font-size: 8px;
+  }
+  .tutorial-box h2 {
+    font-size: 18px;
+    margin: 0 0 6px;
+  }
+  .tutorial-grid {
+    gap: 8px;
+  }
+  .tutorial-col {
+    padding: 7px 9px;
+  }
+  .tutorial-col h3 {
+    font-size: 10px;
+    margin-bottom: 4px;
+  }
+  .tutorial-col ul {
+    gap: 3px;
+    font-size: 10px;
+    line-height: 1.25;
+  }
+  .tutorial-actions {
+    margin-top: 8px;
+  }
+  .tutorial-actions button {
+    padding: 8px 14px;
+    font-size: 11px;
   }
 }

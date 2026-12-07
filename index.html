@@ -76,7 +76,10 @@
             <button id="start" class="primary" disabled>
               CARGANDO MISIÓN…
             </button>
-            <button id="new-game" hidden>NUEVA PARTIDA</button>
+            <div class="title-secondary">
+              <button id="new-game" hidden>NUEVA PARTIDA</button>
+              <button id="how-to-play">¿CÓMO JUGAR?</button>
+            </div>
             <p id="load-status" role="status">
               Preparando cinco mundos de aventura
             </p>
@@ -102,6 +105,36 @@
             >
           </div>
           <span class="edition">01 / 05 · NINGUNA MISIÓN SE HACE SOLA</span>
+        </section>
+        <section id="tutorial-panel" class="overlay modal" hidden>
+          <div class="panel tutorial-box">
+            <p class="eyebrow">ANTES DE EMPEZAR · CONTROLES Y MECÁNICAS</p>
+            <h2>Guía de Misión</h2>
+            <div class="tutorial-grid">
+              <div class="tutorial-col">
+                <h3>VALENTINA</h3>
+                <ul>
+                  <li><b>Joystick / ← →</b> Moverse · <b>↓</b> agacharse, bucear o soltarse</li>
+                  <li><b>SALTAR</b> Doble salto, brazada en agua e impulso en barras</li>
+                  <li><b>DISPARAR</b> Rayo de plasma con autoapuntado</li>
+                  <li><b>★ SÚPER</b> Al 100%, 10 s invencible atravesando escudos</li>
+                </ul>
+              </div>
+              <div class="tutorial-col">
+                <h3>ARIA (TU MALINOIS)</h3>
+                <ul>
+                  <li><b>🐾 PAC</b> Ataca, rompe escudos y grietas doradas</li>
+                  <li><b>◈ AU PIED</b> Camina pegada a ti y <strong>devuelve disparos</strong></li>
+                  <li><b>✧ BUSCA</b> Revela secretos y el núcleo del Jefe</li>
+                  <li><b>Cuerdas y agua</b> Se cuelga con la boca y nada contigo</li>
+                </ul>
+              </div>
+            </div>
+            <div class="tutorial-actions">
+              <button id="tutorial-start" class="primary">¡EMPEZAR MISIÓN! →</button>
+              <button id="tutorial-close" hidden>VOLVER</button>
+            </div>
+          </div>
         </section>
         <section id="pause-panel" class="overlay modal" hidden>
           <div class="panel">
