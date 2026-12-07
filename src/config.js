@@ -16,7 +16,7 @@ export const config = {
     musicSubtitle: "La banda sonora de nuestra próxima misión.",
     musicButton: "ACTIVAR LA CELEBRACIÓN ♫",
     collectionSubtitle:
-      "{count}/18 cajas encontradas · La mejor recompensa es vivirlo juntas.",
+      "{count}/{total} cajas encontradas · La mejor recompensa es vivirlo contigo.",
     youtubeVideoId: "XdLmXLk5ItA",
     localAudioUrl: "", // Opcional: 'assets/audio/senor-herrero.mp3'. No se busca si está vacío.
     replayButton: "VOLVER A JUGAR ↻",

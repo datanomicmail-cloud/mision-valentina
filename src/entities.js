@@ -1,5 +1,16 @@
 import { config } from "./config.js";
-import { center, clamp, distance, moveBody, overlap } from "./physics.js";
+import {
+  activePlatform,
+  center,
+  clamp,
+  distance,
+  moveBody,
+  overlap,
+  waterAt,
+} from "./physics.js";
+import { burst, impact } from "./effects.js";
+import { hitEnemy, hitBlock } from "./combat.js";
+import { hitBoss } from "./boss.js";
 
 export function createPlayer(spawn) {
   return {
@@ -18,6 +29,10 @@ export function createPlayer(spawn) {
     invulnerable: 1,
     hearts: 4,
     heartShield: false,
+    canHang: true,
+    hanging: null,
+    regrabLock: 0,
+    swimming: false,
     powers: { triple: 0, turbo: 0, frenzy: 0 },
   };
 }
@@ -39,129 +54,102 @@ export function createAria(player) {
     scan: 0,
   };
 }
-export function createEnemy(type, x, y, id) {
-  return {
-    id,
-    type,
-    x,
-    y,
-    w: type === "drone" ? 31 : 21,
-    h: type === "drone" ? 17 : 29,
-    vx: 0,
-    vy: 0,
-    homeX: x,
-    homeY: y,
-    facing: -1,
-    turn: 0.8,
-    hp: type === "shield" ? 5 : 2,
-    armored: type === "shield",
-    stun: 0,
-    fire: 1.4,
-    hop: 0.8,
-    dead: false,
-    flash: 0,
-  };
-}
-export function burst(world, x, y, color, count = 10) {
-  for (let i = 0; i < count; i++)
-    world.particles.push({
-      x,
-      y,
-      vx: (Math.random() - 0.5) * 140,
-      vy: -30 - Math.random() * 100,
-      life: 0.25 + Math.random() * 0.4,
-      max: 0.65,
-      color,
-      size: 1 + Math.random() * 2,
-    });
-}
-export function hitEnemy(
-  world,
-  enemy,
-  damage = 1,
-  kind = "shot",
-  direction = 1,
-) {
-  if (enemy.dead) return false;
-  if (enemy.armored && kind === "shot" && direction !== enemy.facing) {
-    burst(world, center(enemy), enemy.y + 10, "#8fe6db", 4);
-    return false;
-  }
-  if (kind === "pac") {
-    enemy.armored = false;
-    enemy.stun = 0.85;
-  }
-  if (kind === "stomp" && enemy.armored) return false;
-  enemy.hp -= damage;
-  enemy.flash = 0.12;
-  burst(world, center(enemy), enemy.y + 12, "#ffcd68");
-  if (enemy.hp <= 0) {
-    enemy.dead = true;
-    world.audio.sfx("boom");
-  }
-  return true;
-}
-export function hurtPlayer(world, amount = 1) {
-  const p = world.player;
-  if (p.invulnerable > 0 || world.respawning) return;
-  if (world.aria.mode === "defend") {
-    burst(world, center(p), p.y + 14, "#ffda78");
-    return;
-  }
-  if (p.heartShield) {
-    p.heartShield = false;
-    p.invulnerable = 1;
-    world.message("¡Escudo Corazón te ha protegido!");
-    return;
-  }
-  p.hearts -= amount;
-  p.invulnerable = 1.5;
-  p.vy = -135;
-  world.shake = 0.2;
-  world.audio.sfx("hit");
-  if (p.hearts <= 0) world.respawning = true;
-}
 export function updatePlayer(world, input, dt) {
   const p = world.player,
     f = config.physics;
+  const jump = input.consume("jump"),
+    wasGrounded = p.grounded,
+    wasSwimming = p.swimming;
+  const swimming = Boolean(waterAt(p, world));
   p.invulnerable = Math.max(0, p.invulnerable - dt);
   p.shoot = Math.max(0, p.shoot - dt);
+  p.regrabLock = Math.max(0, p.regrabLock - dt);
   for (const key of Object.keys(p.powers))
     p.powers[key] = Math.max(0, p.powers[key] - dt);
   p.coyote = p.grounded ? f.coyote : Math.max(0, p.coyote - dt);
   if (p.grounded) p.jumps = 0;
-  p.buffer = input.consume("jump") ? f.jumpBuffer : Math.max(0, p.buffer - dt);
-  const turbo = p.powers.turbo > 0,
-    direction = Number(input.down("right")) - Number(input.down("left"));
-  const target = direction * f.speed * (turbo ? 1.35 : 1);
+  const turbo = p.powers.turbo > 0;
+  const direction = Number(input.down("right")) - Number(input.down("left"));
+  const target = direction * f.speed * (swimming ? 0.8 : turbo ? 1.35 : 1);
   p.vx += clamp(target - p.vx, -f.acceleration * dt, f.acceleration * dt);
   if (direction) p.facing = direction;
-  if (p.buffer > 0 && (p.coyote > 0 || p.jumps < 2)) {
-    if (!p.grounded && p.coyote <= 0 && p.jumps === 0) p.jumps = 1;
-    p.vy = -f.jump * (turbo ? 1.2 : 1);
-    p.jumps++;
+  // Un único flanco de salto, con precedencia excluyente colgada > nado > suelo/aire.
+  if (p.hanging) {
     p.buffer = 0;
-    p.coyote = 0;
+    const bar = world.level.hangBars.find((b) => b.id === p.hanging);
+    p.x = clamp(p.x + p.vx * dt, bar.x - p.w / 2, bar.x + bar.w - p.w / 2);
+    p.y = bar.y - 4;
+    p.vy = 0;
     p.grounded = false;
-    world.audio.sfx("jump");
-    burst(world, center(p), p.y + p.h, "#e3c2a0", 5);
+    if (jump) {
+      p.hanging = null;
+      p.regrabLock = 0.25;
+      p.vy = -f.jump * 1.15;
+      p.jumps = 1;
+      world.audio.sfx("jump");
+    }
+  } else if (swimming) {
+    p.buffer = 0;
+    p.jumps = 0;
+    if (jump) {
+      p.vy = -290;
+      world.audio.sfx("splash");
+      burst(world, center(p), p.y + p.h, "#9ef1e3", 10);
+    }
+  } else {
+    p.buffer = jump ? f.jumpBuffer : Math.max(0, p.buffer - dt);
+    if (p.buffer > 0 && (p.coyote > 0 || p.jumps < 2)) {
+      if (!p.grounded && p.coyote <= 0 && p.jumps === 0) p.jumps = 1;
+      p.vy = -f.jump * (turbo ? 1.2 : 1);
+      p.jumps++;
+      p.buffer = 0;
+      p.coyote = 0;
+      p.grounded = false;
+      p.platformId = null;
+      world.audio.sfx("jump");
+      burst(world, center(p), p.y + p.h, "#e3c2a0", 5);
+    }
   }
   p.previousBottom = p.y + p.h;
-  moveBody(p, world, dt);
-  if (input.down("shoot") && p.shoot === 0) {
-    p.shoot = 0.17;
+  if (!p.hanging) moveBody(p, world, dt);
+  if (!wasGrounded && p.grounded)
+    burst(world, center(p), p.y + p.h, "#efd4ab", 8);
+  if (wasSwimming !== p.swimming) {
+    world.audio.sfx("splash");
+    burst(world, center(p), p.y + p.h * 0.7, "#a5e8e4", 14);
+  }
+  if (p.swimming && Math.sin(world.time * 17) > 0.8)
+    world.particles.push({
+      kind: "bubble",
+      x: center(p),
+      y: p.y + 18,
+      vx: Math.sin(world.time * 4) * 8,
+      vy: -18,
+      life: 0.7,
+      max: 0.7,
+      color: "#b0e8e5",
+      size: 1.2,
+    });
+  const legendary = world.progress.superTimer > 0;
+  if ((input.down("shoot") || legendary) && p.shoot === 0) {
+    p.shoot = legendary ? 0.13 : 0.17;
     world.audio.sfx("shoot");
-    for (const angle of p.powers.triple > 0 ? [-0.18, 0, 0.18] : [0])
+    burst(world, center(p) + p.facing * 15, p.y + 14, "#fff3b1", 4);
+    for (const angle of legendary || p.powers.triple > 0
+      ? [-0.18, 0, 0.18]
+      : [0])
       world.bullets.push({
         x: center(p) + p.facing * 12,
         y: p.y + 14,
-        w: 7,
-        h: 3,
-        vx: 340 * p.facing,
+        w: legendary ? 23 : 15,
+        h: legendary ? 5 : 3,
+        vx: (legendary ? 410 : 340) * p.facing,
         vy: angle * 340,
-        life: 1.25,
+        life: 1.4,
         owner: "player",
         reflected: false,
+        pierce: legendary,
+        hitIds: new Set(),
       });
   }
   if (p.y > config.height + 60) {
@@ -178,8 +166,8 @@ export function updateAria(world, input, dt) {
   a.timer = Math.max(0, a.timer - dt);
   a.scan = Math.max(0, a.scan - dt);
   for (const [action, cooldown] of [
-    ["pac", rules.pacCooldown],
     ["defend", rules.defendCooldown],
+    ["pac", rules.pacCooldown],
     ["search", rules.searchCooldown],
   ]) {
     if (!input.consume(action) || a.cooldowns[action] > 0) continue;
@@ -217,6 +205,7 @@ export function updateAria(world, input, dt) {
       a.bitten = false;
       const targets = [
         ...world.enemies.filter((e) => !e.dead),
+        ...world.platforms.filter((b) => b.breakable && activePlatform(b)),
         ...(world.boss && !world.boss.dead ? [world.boss] : []),
       ]
         .filter((e) => distance(a, e) < 300)
@@ -225,24 +214,29 @@ export function updateAria(world, input, dt) {
     }
   }
   if (a.timer === 0) a.mode = "follow";
+  const comet =
+    world.progress.superTimer > 0 && a.mode === "follow" && a.scan === 0;
   if (a.mode === "pac") {
-    const target = [...world.enemies, world.boss].find(
-      (e) => e && e.id === a.targetId && !e.dead,
-    );
+    const target = [
+      ...world.enemies,
+      ...world.platforms.filter((b) => b.breakable && activePlatform(b)),
+      world.boss,
+    ].find((e) => e && e.id === a.targetId && !e.dead);
     if (target) {
       a.facing = center(target) > center(a) ? 1 : -1;
       a.vx = a.facing * 440;
       a.vy = clamp((target.y + target.h - a.h - a.y) * 12, -340, 340);
-      a.x += a.vx * dt;
-      a.y += a.vy * dt;
+      // La mordida alcanza el objetivo; no deja a Aria atravesar otros muros sólidos.
+      moveBody(a, world, dt);
       if (
-        overlap({ x: a.x - 8, y: a.y - 8, w: a.w + 16, h: a.h + 16 }, target) &&
+        overlap({ x: a.x - 9, y: a.y - 9, w: a.w + 18, h: a.h + 18 }, target) &&
         !a.bitten
       ) {
         a.bitten = true;
         world.shake = 0.16;
-        burst(world, center(target), target.y + 20, "#ffce69", 18);
-        if (target === world.boss) world.biteBoss();
+        impact(world, center(target), target.y + 12, "#ffce69", true);
+        if (target === world.boss) hitBoss(world, "pac", 1);
+        else if (target.breakable) hitBlock(world, target, 2);
         else hitEnemy(world, target, 3, "pac", a.facing);
       }
     } else {
@@ -250,12 +244,33 @@ export function updateAria(world, input, dt) {
       moveBody(a, world, dt);
     }
   } else {
-    const destination = p.x - p.facing * (a.mode === "defend" ? 10 : 29);
-    a.vx = clamp((destination - a.x) * 7, -165, 165);
+    const victim =
+      (p.powers.frenzy > 0 || comet) && a.mode === "follow" && a.scan === 0
+        ? [
+            ...world.enemies,
+            ...(comet && world.boss && !world.boss.dead ? [world.boss] : []),
+          ]
+            .filter((e) => !e.dead && distance(a, e) < (comet ? 240 : 140))
+            .sort((x, y) => distance(a, x) - distance(a, y))[0]
+        : null;
+    const destination = victim
+      ? center(victim) - a.w / 2
+      : p.x - p.facing * (a.mode === "defend" ? 10 : 29);
+    a.vx = clamp(
+      (destination - a.x) * (victim ? 12 : 7),
+      victim ? -300 : -165,
+      victim ? 300 : 165,
+    );
     if (Math.abs(a.vx) > 6) a.facing = a.vx > 0 ? 1 : -1;
-    if (a.grounded && (p.y + 25 < a.y || Math.abs(destination - a.x) > 65))
+    if (victim) a.vy = clamp((victim.y - a.y) * 8, -240, 240);
+    else if (a.grounded && (p.y + 25 < a.y || Math.abs(destination - a.x) > 65))
       a.vy = -285;
+    if (waterAt(a, world) && p.y < a.y - 8) a.vy = -130;
     moveBody(a, world, dt);
+    if (victim && distance(a, victim) < 40) {
+      if (victim === world.boss) hitBoss(world, "pac", 1);
+      else hitEnemy(world, victim, 3, "pac", a.facing);
+    }
     if (a.mode === "defend") {
       a.x = p.x - p.facing * 12;
       a.y = p.y + p.h - a.h;
@@ -269,94 +284,5 @@ export function updateAria(world, input, dt) {
     a.vy = 0;
     a.platformId = null;
     burst(world, center(a), a.y, "#e7cb8f", 5);
-  }
-  if (p.powers.frenzy > 0 && a.mode !== "defend") {
-    const victim = world.enemies.find((e) => !e.dead && distance(a, e) < 140);
-    if (victim) {
-      a.x += (center(victim) - center(a)) * Math.min(1, dt * 12);
-      if (distance(a, victim) < 40) hitEnemy(world, victim, 3, "pac", a.facing);
-    }
-  }
-}
-export function updateEnemies(world, dt) {
-  const p = world.player;
-  for (const e of world.enemies) {
-    if (e.dead || Math.abs(e.x - p.x) > 540) continue;
-    e.stun = Math.max(0, e.stun - dt);
-    e.flash = Math.max(0, e.flash - dt);
-    if (e.stun > 0) continue;
-    const facing = center(p) > center(e) ? 1 : -1;
-    // El guardia necesita girarse: saltar a su espalda abre una ventana real para disparar.
-    if (e.type === "shield" && facing !== e.facing) {
-      e.turn -= dt;
-      if (e.turn <= 0) {
-        e.facing = facing;
-        e.turn = 0.8;
-      }
-    } else {
-      e.facing = facing;
-      e.turn = 0.8;
-    }
-    if (e.type === "drone") {
-      e.y = e.homeY + Math.sin(world.time * 2 + e.homeX) * 14;
-      e.x += clamp(p.x + e.facing * -130 - e.x, -24 * dt, 24 * dt);
-      e.fire -= dt;
-      if (e.fire <= 0 && Math.abs(e.x - p.x) < 350) {
-        const angle = Math.atan2(p.y + 15 - e.y, center(p) - center(e));
-        world.bullets.push({
-          x: center(e),
-          y: e.y + 10,
-          w: 7,
-          h: 5,
-          vx: Math.cos(angle) * 86,
-          vy: Math.sin(angle) * 86,
-          owner: "enemy",
-          sourceId: e.id,
-          life: 6,
-        });
-        e.fire = 2.3;
-      }
-    } else {
-      e.vx = e.facing * (e.type === "shield" ? 17 : 26);
-      if (Math.abs(e.x - e.homeX) > 110) e.vx = (e.homeX - e.x) * 0.6;
-      if (e.type === "hopper") {
-        e.hop -= dt;
-        if (e.hop <= 0 && e.grounded) {
-          e.vy = -215;
-          e.hop = 1.5;
-          e.vx = e.facing * 60;
-        }
-      }
-      // No precipitarse al perseguir: el borde se detecta con las mismas plataformas.
-      const foot = e.x + (e.vx > 0 ? e.w + 5 : -5);
-      if (
-        e.grounded &&
-        !world.platforms.some(
-          (s) =>
-            (!s.hidden || s.revealed) &&
-            foot >= s.x &&
-            foot <= s.x + s.w &&
-            Math.abs(s.y - e.y - e.h) < 6,
-        )
-      )
-        e.vx = 0;
-      moveBody(e, world, dt);
-    }
-    if (e.y > 330) {
-      e.dead = true;
-      continue;
-    }
-    if (overlap(p, e)) {
-      if (
-        p.vy > 30 &&
-        p.previousBottom < e.y + 12 &&
-        e.type !== "drone" &&
-        !e.armored
-      ) {
-        hitEnemy(world, e, 3, "stomp");
-        p.vy = -200;
-        world.audio.sfx("pac");
-      } else hurtPlayer(world);
-    }
   }
 }

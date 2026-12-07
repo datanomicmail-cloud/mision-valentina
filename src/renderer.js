@@ -1,5 +1,11 @@
 import { config } from "./config.js";
 import { drawSprite, getImage } from "./assets.js";
+import {
+  drawScenery,
+  drawPlatform,
+  drawWater,
+  drawAtmosphere,
+} from "./scenery.js";
 import { center } from "./physics.js";
 
 export class Renderer {
@@ -25,27 +31,31 @@ export class Renderer {
     shade.addColorStop(1, "#1313229c");
     ctx.fillStyle = shade;
     ctx.fillRect(0, 0, 480, 270);
-    if (w.level.stage === 2) {
-      ctx.globalAlpha = 0.07;
-      ctx.fillStyle = "#ffdc87";
-      for (let i = 0; i < 5; i++) {
-        const x = i * 120 - ((w.camera * 0.12) % 120);
-        ctx.beginPath();
-        ctx.moveTo(x, 25);
-        ctx.lineTo(x - 80 + Math.sin(t + i) * 30, 250);
-        ctx.lineTo(x + 50, 250);
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-    }
     if (w.shake > 0)
       ctx.translate(
         Math.round((Math.random() - 0.5) * 4),
         Math.round((Math.random() - 0.5) * 3),
       );
     ctx.translate(-Math.round(w.camera), 0);
-    this.drawScenery(w);
-    for (const platform of w.platforms) this.drawPlatform(w, platform);
+    drawScenery(ctx, w);
+    drawWater(ctx, w);
+    for (const platform of w.platforms) drawPlatform(ctx, w, platform);
+    for (const star of w.level.stars)
+      if (!w.progress.collectedStars.has(star.id)) {
+        ctx.globalAlpha =
+          star.requiresBlockId &&
+          !w.platforms.find((b) => b.id === star.requiresBlockId)?.broken
+            ? 0.35
+            : 1;
+        drawSprite(
+          ctx,
+          "star_coin",
+          star.x + 5.5,
+          star.y + 11 + Math.sin(t * 4 + star.x) * 1.5,
+          11,
+        );
+      }
+    ctx.globalAlpha = 1;
     for (const cp of w.level.checkpoints) {
       const feet = cp.y + w.player.h;
       ctx.fillStyle = "#282238";
@@ -77,7 +87,7 @@ export class Renderer {
         }
       }
     for (const box of w.boxes)
-      if (!w.collected.has(box.id)) {
+      if (!w.progress.collected.has(box.id)) {
         if (!box.hidden || box.revealed) {
           ctx.globalAlpha = 0.15;
           ctx.fillStyle = box.hidden ? "#83ead1" : "#ffce69";
@@ -102,7 +112,7 @@ export class Renderer {
       }
     for (const enemy of w.enemies) if (!enemy.dead) this.drawEnemy(w, enemy);
     if (w.boss) this.drawBoss(w);
-    if (w.level.stage === 2) {
+    if (w.level.isFinalStage) {
       const chest = w.level.masterChest;
       if (w.boss.dead) {
         ctx.globalAlpha = 0.14 + Math.sin(t * 5) * 0.05;
@@ -127,103 +137,117 @@ export class Renderer {
       ctx.fillRect(3128, 209, 3, 33);
     }
     for (const bullet of w.bullets) {
-      ctx.fillStyle =
-        bullet.owner === "enemy"
-          ? "#ff8baa"
-          : bullet.reflected
-            ? "#83ead1"
-            : "#ffdc7f";
-      ctx.fillRect(
-        Math.round(bullet.x),
-        Math.round(bullet.y),
-        bullet.w,
-        bullet.h,
-      );
-      ctx.globalAlpha = 0.3;
-      ctx.fillRect(
-        Math.round(bullet.x - bullet.vx * 0.025),
-        Math.round(bullet.y),
-        bullet.w + 5,
-        bullet.h,
-      );
-      ctx.globalAlpha = 1;
-      if (bullet.music) {
-        ctx.font = "9px monospace";
-        ctx.fillText("♪", bullet.x, bullet.y);
+      ctx.save();
+      const friendly = bullet.owner === "player";
+      const color = bullet.pierce
+        ? `hsl(${(t * 180 + bullet.x) % 360} 100% 78%)`
+        : friendly
+          ? "#ffdd8a"
+          : "#ff8db8";
+      ctx.strokeStyle = color;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = friendly ? 10 : 4;
+      ctx.lineWidth = bullet.h;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(bullet.x - bullet.vx * 0.065, bullet.y - bullet.vy * 0.065);
+      ctx.lineTo(bullet.x + bullet.w / 2, bullet.y + bullet.h / 2);
+      ctx.stroke();
+      ctx.strokeStyle = friendly ? "#c2fff5" : "#fff1c4";
+      ctx.lineWidth = friendly ? 1.4 : 1;
+      ctx.beginPath();
+      ctx.moveTo(bullet.x - bullet.vx * 0.027, bullet.y);
+      ctx.lineTo(bullet.x + bullet.w / 2, bullet.y);
+      ctx.stroke();
+      if (bullet.bomb || bullet.music) {
+        ctx.fillStyle = "#fff0c1";
+        ctx.font = "10px monospace";
+        ctx.fillText("♪", bullet.x - 2, bullet.y + 2);
       }
+      ctx.restore();
+    }
+    for (const ring of w.rings) {
+      ctx.save();
+      ctx.globalAlpha = ring.life / ring.max;
+      ctx.strokeStyle = ring.color;
+      ctx.lineWidth = 1.5;
+      ctx.shadowColor = ring.color;
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      ctx.arc(
+        ring.x,
+        ring.y,
+        3 + (1 - ring.life / ring.max) * 27,
+        0,
+        Math.PI * 2,
+      );
+      ctx.stroke();
+      ctx.restore();
     }
     this.drawAria(w);
     this.drawPlayer(w);
     for (const p of w.particles) {
       ctx.globalAlpha = Math.max(0, p.life / p.max);
       ctx.fillStyle = p.color;
-      ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+      if (p.kind === "bubble") {
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 0.5;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.stroke();
+      } else ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
     }
     ctx.globalAlpha = 1;
+    drawWater(ctx, w, true);
+    drawAtmosphere(ctx, w);
     ctx.restore();
     // Grano de líneas tenue en las mismas coordenadas lógicas del mundo.
     ctx.fillStyle = "#100c2010";
     for (let y = 0; y < 270; y += 3) ctx.fillRect(0, y, 480, 1);
     if (w.bossStarted && !w.boss.dead) this.drawBossHud(w);
   }
-  drawScenery(w) {
-    const ctx = this.ctx;
-    for (let x = 80; x < 3200; x += 210) {
-      ctx.fillStyle = "#272237";
-      ctx.fillRect(x, 226, 17, 16);
-      ctx.fillStyle = w.level.trim;
-      ctx.fillRect(x - 1, 225, 19, 3);
-      ctx.fillStyle = w.level.stage === 0 ? "#697967" : w.level.accent;
-      ctx.fillRect(x + 4, 214, 3, 11);
-      ctx.fillRect(x + 8, 209, 3, 16);
-      ctx.fillRect(x + 11, 217, 3, 8);
-      if (w.level.stage > 0) {
-        ctx.globalAlpha = 0.3;
-        ctx.fillRect(x, 80, 2, 80);
-        ctx.globalAlpha = 1;
-        ctx.fillRect(x - 5, 79, 12, 4);
-      }
-    }
-  }
-  drawPlatform(w, p) {
-    const ctx = this.ctx;
-    if (p.x + p.w < w.camera - 10 || p.x > w.camera + 490) return;
-    if (p.hidden && !p.revealed) {
-      ctx.fillStyle = "#83ead130";
-      for (let x = p.x; x < p.x + p.w; x += 16) ctx.fillRect(x, p.y, 2, 1);
-      return;
-    }
-    ctx.fillStyle = p.hidden ? "#497a79" : w.level.floor;
-    ctx.fillRect(p.x, p.y, p.w, p.h);
-    ctx.fillStyle = p.hidden ? "#83ead1" : w.level.trim;
-    ctx.fillRect(p.x, p.y, p.w, 3);
-    ctx.fillStyle = "#17162c55";
-    ctx.fillRect(p.x, p.y + 5, p.w, 2);
-    if (p.h > 12)
-      for (let x = p.x + 6; x < p.x + p.w; x += 25) {
-        ctx.fillStyle = "#130f242f";
-        ctx.fillRect(x, p.y + 12, 18, 1);
-        ctx.fillRect(x + 12, p.y + 24, 15, 1);
-      }
-    if (p.motion) {
-      ctx.fillStyle = "#ffe0a2";
-      ctx.fillRect(p.x + 5, p.y + 6, 3, 2);
-      ctx.fillRect(p.x + p.w - 8, p.y + 6, 3, 2);
-    }
-  }
   drawPlayer(w) {
     const p = w.player,
       ctx = this.ctx;
+    if (w.progress.superTimer > 0) {
+      const aura = ctx.createRadialGradient(
+        center(p),
+        p.y + 17,
+        4,
+        center(p),
+        p.y + 17,
+        38 + Math.sin(w.time * 12) * 3,
+      );
+      aura.addColorStop(0, "#fff0b977");
+      aura.addColorStop(0.55, "#ffb9cf55");
+      aura.addColorStop(1, "#ffb9cf00");
+      ctx.fillStyle = aura;
+      ctx.fillRect(p.x - 35, p.y - 25, 90, 90);
+    }
+    if (p.shoot > 0.11) {
+      const x = center(p) + p.facing * 17,
+        y = p.y + 14;
+      ctx.strokeStyle = "#fff3bf";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x - 5, y);
+      ctx.lineTo(x + 5, y);
+      ctx.moveTo(x, y - 5);
+      ctx.lineTo(x, y + 5);
+      ctx.stroke();
+    }
     if (p.invulnerable > 0 && Math.floor(w.time * 16) % 2 === 0)
       ctx.globalAlpha = 0.45;
     const moving = Math.abs(p.vx) > 8,
-      pose = !p.grounded
-        ? "jump"
-        : p.shoot > 0.08
-          ? "shoot"
-          : moving
-            ? "run"
-            : "idle";
+      pose = p.hanging
+        ? "hang"
+        : !p.grounded
+          ? "jump"
+          : p.shoot > 0.08
+            ? "shoot"
+            : moving
+              ? "run"
+              : "idle";
     const bob = p.grounded && moving ? Math.sin(w.time * 20) * 1.1 : 0,
       squash = p.grounded && moving ? 1 + Math.sin(w.time * 20) * 0.025 : 1;
     drawSprite(
@@ -257,7 +281,7 @@ export class Renderer {
       ctx.fill();
       ctx.stroke();
     }
-    if (w.player.powers.frenzy > 0) {
+    if (w.player.powers.frenzy > 0 || w.progress.superTimer > 0) {
       ctx.fillStyle = "#ffcf6a44";
       ctx.beginPath();
       ctx.arc(
@@ -276,7 +300,9 @@ export class Renderer {
           ? "aria_aupied"
           : a.scan > 0
             ? "aria_busca"
-            : "aria_run";
+            : w.progress.superTimer > 0
+              ? "aria_comet"
+              : "aria_run";
     drawSprite(
       ctx,
       sprite,
@@ -308,12 +334,25 @@ export class Renderer {
     const ctx = this.ctx;
     if (e.x < w.camera - 50 || e.x > w.camera + 530) return;
     if (e.flash > 0) ctx.globalAlpha = 0.5;
-    const sprite =
-      e.type === "shield"
-        ? "enemy_shield"
-        : e.type === "drone"
-          ? "enemy_drone"
-          : "enemy_patrol";
+    const sprite = `enemy_${e.type === "hopper" ? "patrol" : e.type}`;
+    if ((e.type === "mortar" || e.type === "bomber") && e.fire < 0.8) {
+      ctx.save();
+      ctx.strokeStyle = "#ffba9977";
+      ctx.setLineDash([3, 4]);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(center(e), e.y);
+      if (e.type === "mortar") {
+        const vx = Math.max(
+          -165,
+          Math.min(165, (center(w.player) - center(e)) / 1.2),
+        );
+        for (let t = 0.1; t <= 1.2; t += 0.1)
+          ctx.lineTo(center(e) + vx * t, e.y - 210 * t + 175 * t * t);
+      } else ctx.lineTo(center(e), 250);
+      ctx.stroke();
+      ctx.restore();
+    }
     drawSprite(
       ctx,
       sprite,

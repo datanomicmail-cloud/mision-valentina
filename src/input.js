@@ -11,6 +11,9 @@ const keys = {
   KeyK: "pac",
   KeyL: "defend",
   KeyI: "search",
+  KeyU: "super",
+  ShiftLeft: "super",
+  ShiftRight: "super",
   KeyP: "pause",
   Escape: "pause",
 };

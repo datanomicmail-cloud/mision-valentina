@@ -5,7 +5,7 @@ import { Input } from "./input.js";
 import { Game } from "./game.js";
 import { Renderer } from "./renderer.js";
 import { showFinale } from "./finale.js";
-import { levels } from "./levels.js";
+import { levels, totalBoxes } from "./levels.js";
 
 const $ = (id) => document.getElementById(id),
   audio = new Audio(),
@@ -63,7 +63,7 @@ function onEvent(type, value) {
     if (value === "STAGE_CLEAR") {
       $("transition-title").textContent = `${game.world.level.name} ✓`;
       $("transition-copy").textContent =
-        `${game.collected.size}/18 cajas · Siguiente: ${levels[game.world.level.stage + 1].name}. Las dos estáis listas.`;
+        `${game.collected.size}/${totalBoxes} cajas · Siguiente: ${levels[game.world.level.stage + 1].name}. Las dos estáis listas.`;
       audio.sfx("checkpoint");
     }
     if (value === "FINALE") {
@@ -159,11 +159,40 @@ function hud(now) {
     "♥".repeat(Math.max(0, p.hearts)) + "♡".repeat(Math.max(0, 4 - p.hearts));
   $("hearts").setAttribute("aria-label", `${p.hearts} de 4 corazones`);
   $("box-count").textContent =
-    `✦ ${String(game.collected.size).padStart(2, "0")}/18`;
+    `✦ ${String(game.collected.size).padStart(2, "0")}/${totalBoxes}`;
   $("toast").classList.toggle(
     "visible",
     now < toastUntil && !game.paused && game.state !== "FINALE",
   );
+  const progress = game.progress,
+    ready = progress.superMeter === 100 && progress.superTimer === 0;
+  $("super-fill").style.width =
+    `${progress.superTimer > 0 ? progress.superTimer * 10 : progress.superMeter}%`;
+  $("super-meter").setAttribute(
+    "aria-valuenow",
+    String(
+      progress.superTimer > 0 ? progress.superTimer * 10 : progress.superMeter,
+    ),
+  );
+  $("super-meter").setAttribute(
+    "aria-valuetext",
+    progress.superTimer > 0
+      ? `${Math.ceil(progress.superTimer)} segundos de Leyenda`
+      : `${progress.superMeter}% de carga`,
+  );
+  $("super-label").textContent =
+    progress.superTimer > 0
+      ? `★ LEYENDA ${Math.ceil(progress.superTimer)}s`
+      : `★ SÚPER ${progress.superMeter}%`;
+  $("super-button").classList.toggle("ready", ready);
+  $("super-button").classList.toggle("legendary", progress.superTimer > 0);
+  $("super-button").setAttribute("aria-disabled", String(!ready));
+  $("super-button").querySelector("small").textContent =
+    progress.superTimer > 0
+      ? `${Math.ceil(progress.superTimer)}s LEYENDA`
+      : ready
+        ? "¡ACTIVAR! U / ⇧"
+        : `${progress.superMeter}% · U / ⇧`;
   const active = Object.entries(p.powers).filter(([, time]) => time > 0),
     names = { triple: "TRIPLE", turbo: "TURBO", frenzy: "ARIA FRENZY" };
   $("power-bars").replaceChildren(
@@ -233,7 +262,7 @@ try {
   $("start").textContent = "PULSA START →";
   $("load-status").textContent = missing.length
     ? "Modo seguro de gráficos activo. La misión está lista."
-    : "18 CAJAS · 3 MISIONES · 1 GRAN SECRETO";
+    : `${totalBoxes} CAJAS · ${levels.length} MUNDOS · 1 GRAN SECRETO`;
   requestAnimationFrame(frame);
 } catch (error) {
   console.error("No se pudo iniciar la misión", error);
