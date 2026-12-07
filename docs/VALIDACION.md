@@ -1,4 +1,15 @@
-# Validación real — fix-fisica-aria-y-audio · 2026-12-07
+# Validación real — mision-valentina
+
+## fix-aria-y-enemigos · 2026-12-07
+- Stack estático completo sin BD/backend: `python -m http.server 4194 --bind 127.0.0.1`. Chrome instalado (`channel='chrome'`, Playwright), escritorio 1280×720 y móvil táctil emulado 844×390 DPR 2, motor real `Game.update` a 1/60 s.
+- AU PIED: persecución a ambos lados hasta 320 px/s, cancelación del salto anterior, facing de Valentina y acompañamiento del salto; error horizontal final respecto al talón ≤1,67 px, cero penetraciones. Teclado real y dos dedos (joystick + AU PIED/SALTAR) a velocidad normal confirman el flujo.
+- PAC: timer inicial 1,15 s (69 pasos sin blanco); bomber/drone/toucan, shield, patrulla sobre macetas y trampilla alcanzados en 5–32 pasos; escudo 5→2 HP una sola vez y bloque roto. Máximo horizontal observado 460 px/s, margen 14 y salida tras el tramo corto del mordisco (el hitstop pausa simulación). Prioridad al enemigo delante y descarte del blanco fuera de cámara comprobados.
+- Agarre físico desde apoyos de Verano, Colombia, Neón y Escenario (incluida barra a y=70 desde suelo y=242); acompaña colgada, salta al soltar y cae con ABAJO. Cinco lianas consecutivas en ambos sentidos, 387–401 pasos, separación máxima 28,96 px, cero reapariciones/penetraciones. AU PIED conserva el agarre y facing.
+- Recolocados Verano shield #17 (2960,167) y patrol #30 (5700,151), Neón mortar #6 (1450,167) y shield #20 (3920,213). Auditoría de los 164 spawns en cinco mundos: sin intersección inicial ni terrestre sin apoyo fijo; sin dos barreras a ≤100 px de ambos lados del cuerpo. Cuatro segundos de IA por enemigo, activado individualmente, sin penetraciones terrestres.
+- Hallazgo fuera de las recolocaciones: hopper de Colombia #12 puede saltar fuera de su repisa al perseguir hacia un borde; cae, no nace flotando ni encerrado. Registrado en DEUDA; no se modifica la IA general de enemigos en este fix.
+- Regresión: 70 casos reales de la entrega anterior (12 salidas agachada, 18 ataques PAC/Frenzy/Cometa contra voladores y 40 cruces de nenúfares), todos completados, aterrizajes de ataque y cero penetraciones. Sprite `aria_hang` cargado sin errores y capturas revisadas.
+- Cero excepciones JS, console.error/warnings o HTTP ≥400 en las pasadas de ambos tamaños; `node --check` en todos los módulos y `git diff --check`. Evidencia fuera de Git en `%TEMP%/mision-aria-enemigos/`: `review.py`, `cases.js`, `more.js`, `review.json`, `input.py/json`, `regression.py/json`, capturas y logs del servidor.
+- Límites: posiciones iniciales preparadas e invulnerabilidad para aislar los defectos; simulación acelerada salvo comprobación de entrada, móvil emulado, sin afirmar partida humana continua ni dispositivo físico.
 
 ## Corrección de los tres puntos del revisor
 - Arranque de esta revisión: `python -m http.server 4193 --bind 127.0.0.1`; Chrome real (`channel=chrome`, Playwright), escritorio 1280×720 y móvil táctil emulado 844×390 DPR 2, motor completo `Game.update` a 1/60 s.

@@ -332,7 +332,16 @@ export class Renderer {
               : w.progress.superTimer > 0
                 ? "aria_comet"
                 : "aria_run";
-    if (paddling) {
+    if (a.hanging) {
+      // Boca del PNG (68 % del ancho, 3 % del alto) como pivote sobre la barra.
+      const image = getImage("aria_hang"), height = 37,
+        width = image ? height * image.width / image.height : 25;
+      ctx.save();
+      ctx.translate(center(a), a.y + 4);
+      ctx.rotate(Math.sin(w.time * 6) * 0.055 + clamp(a.vx / 1800, -0.1, 0.1));
+      drawSprite(ctx, "aria_hang", -a.facing * width * 0.18, height * 0.97, height, a.facing);
+      ctx.restore();
+    } else if (paddling) {
       const water = waterAt(a, w),
         surface = water && !a.dive && a.y < water.y + 5;
       const stroke = Math.sin(w.time * 14);
