@@ -31,8 +31,8 @@ export function createBoss(level) {
     shots: 0,
     targetX: 0,
     targetY: 0,
-    hp: 30,
-    maxHp: 30,
+    hp: 18,
+    maxHp: 18,
     phase: 1,
     armor: true,
     exposed: 0,
@@ -46,14 +46,15 @@ export function createBoss(level) {
 export function hitBoss(world, kind, damage = 1) {
   const b = world.boss;
   if (!b || b.dead || b.invulnerable > 0) return;
-  if (b.phase === 1 && kind !== "reflected") {
+  const legendary = kind === "super" || world.progress.superTimer > 0;
+  if (!legendary && b.phase === 1 && kind !== "reflected") {
     burst(world, center(b), b.y + 30, "#83ead1", 4);
     return;
   }
   if (b.phase === 2 && kind === "pac") {
     // PAC rompe la coraza; si lo pilla embistiendo, además lo deja aturdido.
     b.armor = false;
-    b.exposed = 4.5;
+    b.exposed = 6;
     if (b.action === "dash") {
       b.action = "stunned";
       b.timer = STUN_TIME;
@@ -61,16 +62,17 @@ export function hitBoss(world, kind, damage = 1) {
     }
     world.message("¡Coraza rota! Dispara al Guardián.");
   }
-  if (b.phase === 2 && b.armor) return;
-  if (b.phase === 3 && b.revealed <= 0) {
+  if (!legendary && b.phase === 2 && b.armor) return;
+  if (!legendary && b.phase === 3 && b.revealed <= 0) {
     world.message("El núcleo está oculto. ¡Aria, BUSCA!");
     return;
   }
-  b.hp = Math.max(0, b.hp - damage);
+  const hitDamage = legendary ? Math.max(2, damage) : damage;
+  b.hp = Math.max(0, b.hp - hitDamage);
   if (world.progress.superTimer === 0)
-    gainSuper(world, config.superGain.bossHit * damage);
+    gainSuper(world, config.superGain.bossHit * hitDamage);
   b.flash = 0.15;
-  b.invulnerable = 0.3;
+  b.invulnerable = 0.22;
   world.shake = 0.15;
   impact(world, center(b), b.y + 30, "#ffce69", true);
   world.audio.sfx("hit");

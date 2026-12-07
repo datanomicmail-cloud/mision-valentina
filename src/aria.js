@@ -64,7 +64,7 @@ export function updateAria(world, input, dt) {
           burst(world, object.x, object.y, "#83ead1");
         }
       if (world.boss && !world.boss.dead && distance(a, world.boss) < 270) {
-        world.boss.revealed = 7;
+        world.boss.revealed = 9;
         found++;
       }
       world.message(
@@ -200,7 +200,8 @@ export function updateAria(world, input, dt) {
       overlap({ x: a.x - 14, y: a.y - 14, w: a.w + 28, h: a.h + 28 }, victim)) {
     a.bitten = true;
     if (a.mode === "pac") a.timer = Math.min(a.timer, 0.15);
-    if (victim === world.boss) hitBoss(world, "pac", 1);
+    if (victim === world.boss)
+      hitBoss(world, world.progress.superTimer > 0 ? "super" : "pac", 2);
     else if (victim.breakable) hitBlock(world, victim, 2);
     else hitEnemy(world, victim, 3, "pac", a.facing);
     impact(world, center(victim), victim.y + 12, "#ffce69", true);

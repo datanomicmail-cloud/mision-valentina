@@ -1,5 +1,9 @@
 # Progreso Reciente — mision-valentina (máx. 120 líneas · más reciente arriba)
 
+- 2026-12-07 · fix-balance-jefe-super · Guardián equilibrado a 18 HP (6 por fase, invulnerabilidad 0,22 s), reflejo AU PIED 3 HP, PAC 2 HP (6 s expuesto), BUSCA 9 s y bossHit +10 %/HP; ★ SÚPER (rayos perforantes y Cometa) atraviesa escudo, coraza y núcleo oculto infligiendo 2 HP por impacto.
+  Eliminado el bloqueo que hacía 0 daño al activar ★ SÚPER contra el jefe; se reutiliza `hitBoss`/`gainSuper` sin rutas duplicadas.
+  Verificado en Chrome real contra las 3 fases con y sin ★ SÚPER (0 errores JS/HTTP).
+
 - 2026-12-07 · fix-super-jefe · El daño efectivo al Guardián carga +8 % por punto (+16 % por reflejo), solo fuera de Leyenda y tras validar escudo/coraza/núcleo; anguilas de La Albufera elevadas a agua libre, rocas sumergidas suavizadas y reintento único en carga de sprites.
   Reutilizados `hitBoss` y `gainSuper` con tope 100 %; retirados los roces de anguilas con el lecho/orilla y el aspecto de muro plano en rocas sumergidas.
   Chrome real escritorio/móvil emulado: combate al Guardián desde 0 % hasta 100 %, 11 anguilas visibles en agua libre y cero errores; D-010 y evidencia en VALIDACION.
