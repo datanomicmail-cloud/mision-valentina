@@ -120,7 +120,7 @@ export function updateAria(world, input, dt) {
       }
     }
   }
-  if (a.leap && (a.grounded || water)) a.leap = null;
+  if (a.leap && (a.grounded || water) && a.vy >= 0) a.leap = null;
   if (a.leap) {
     a.leap.remaining -= dt;
     if (a.leap.remaining <= 0) a.leap = null;
@@ -129,7 +129,10 @@ export function updateAria(world, input, dt) {
   else {
     const speed = victim ? (a.mode === "pac" ? 440 : 260) : 165;
     a.vx = clamp((destination - center(a)) * 7, -speed, speed);
-    if (a.grounded && !water && Math.abs(a.vx) > 6) {
+    let leap = victim && ["bomber", "drone", "toucan"].includes(victim.type) &&
+      (a.grounded || water) && !a.dive
+      ? planAttackJump(world, a, victim, speed) : null;
+    if (!leap && a.grounded && !water && Math.abs(a.vx) > 6) {
       const direction = Math.sign(a.vx), foot = center(a) + direction * (a.w / 2 + 12);
       const support = surfaces.some((s) => foot >= s.x && foot <= s.x + s.w && Math.abs(s.y - a.y - a.h) < 5);
       const obstacle = surfaces.some((s) => overlap({ x: a.x + direction * 14, y: a.y, w: a.w, h: a.h - 2 }, s));
@@ -137,20 +140,22 @@ export function updateAria(world, input, dt) {
       const unstable = surfaces.find((s) => s.id === a.platformId)?.shake > 0;
       const entersWater = world.level.waterZones.some((z) => foot >= z.x && foot <= z.x + z.w && z.y < a.y + a.h + 65);
       if ((!support && !entersWater) || obstacle || higher || unstable) {
-        const leap = planJump(world, a, destination);
-        if (leap) {
-          a.vx = leap.vx; a.vy = leap.vy;
-          a.leap = { vx: leap.vx, remaining: leap.t + 0.25 };
-          a.grounded = false; a.platformId = null;
-        } else if (obstacle || !support) a.vx = 0;
+        leap = planJump(world, a, destination);
+        if (!leap && (obstacle || !support)) a.vx = 0;
       }
     }
-    if (water && !a.dive && p.y + p.h < water.y && Math.abs(destination - center(a)) > 30) {
-      const leap = planJump(world, a, destination);
-      if (leap) {
-        a.vx = leap.vx; a.vy = leap.vy;
-        a.leap = { vx: leap.vx, remaining: leap.t + 0.35 };
-      }
+    if (!leap && water && !a.dive && Math.abs(a.vx) > 6) {
+      const obstacle = surfaces.some((s) => overlap({
+        x: a.x + Math.sign(a.vx) * 14, y: a.y, w: a.w, h: a.h,
+      }, s));
+      if (obstacle || p.y + p.h < water.y) leap = planJump(world, a, destination);
+      // Si no hay arco libre (p. ej. ya está contra el nenúfar), pasa por debajo.
+      if (obstacle && !leap) a.dive = true;
+    }
+    if (leap) {
+      a.vx = leap.vx; a.vy = leap.vy;
+      a.leap = { vx: leap.vx, remaining: leap.t + 0.35 };
+      a.grounded = false; a.platformId = null;
     }
   }
   if (Math.abs(a.vx) > 6) a.facing = Math.sign(a.vx);
@@ -187,6 +192,38 @@ function clearArc(world, a, vx, vy, duration) {
     if (surfaces.some((s) => overlap(body, platformAfter(s, t, world)))) return false;
   }
   return true;
+}
+// Embestida balística: cruza la altura del blanco y termina en un apoyo libre.
+// No se corrige la velocidad vertical en vuelo ni se usa al enemigo como suelo.
+function planAttackJump(world, a, victim, speed) {
+  const gravity = config.physics.gravity,
+    dy = victim.y + victim.h / 2 - a.y - a.h / 2;
+  for (const launch of [350, 420, 480]) {
+    const discriminant = launch * launch + 2 * gravity * dy;
+    if (discriminant <= 0) continue;
+    for (const intercept of [(launch - Math.sqrt(discriminant)) / gravity,
+      (launch + Math.sqrt(discriminant)) / gravity]) {
+      if (intercept < 0.12 || intercept > 0.65) continue;
+      const vx = (center(victim) - center(a)) / intercept;
+      if (Math.abs(vx) > speed) continue;
+      for (const s of world.platforms.filter(activePlatform)) {
+        if (s.w < a.w + 10) continue;
+        let t = intercept, landing;
+        for (let i = 0; i < 4; i++) {
+          landing = platformAfter(s, t, world);
+          const d = launch * launch + 2 * gravity * (landing.y - a.y - a.h);
+          if (d <= 0) { t = 0; break; }
+          t = (launch + Math.sqrt(d)) / gravity;
+        }
+        if (t <= intercept || (s.shake > 0 && s.shake < t + 0.15)) continue;
+        landing = platformAfter(s, t, world);
+        const x = a.x + vx * t;
+        if (x < landing.x + 3 || x + a.w > landing.x + landing.w - 3) continue;
+        if (clearArc(world, a, vx, -launch, t)) return { vx, vy: -launch, t };
+      }
+    }
+  }
+  return null;
 }
 function planJump(world, a, destination) {
   const gravity = config.physics.gravity, direction = Math.sign(destination + world.player.vx * 0.6 - center(a));

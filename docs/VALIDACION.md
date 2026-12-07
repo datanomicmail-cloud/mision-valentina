@@ -1,5 +1,14 @@
 # Validación real — fix-fisica-aria-y-audio · 2026-12-07
 
+## Corrección de los tres puntos del revisor
+- Arranque de esta revisión: `python -m http.server 4193 --bind 127.0.0.1`; Chrome real (`channel=chrome`, Playwright), escritorio 1280×720 y móvil táctil emulado 844×390 DPR 2, motor completo `Game.update` a 1/60 s.
+- Por tamaño: seis salidas agachada (izquierda/derecha bajo `macetas`, `flightcase`, `balcon-azul`); conserva h=18 al soltar ABAJO bajo el techo, avanza y recupera h=34 al salir. Cero solapamientos.
+- Teclado real y joystick por eventos táctiles de Chrome, a velocidad normal: x=270→≈311 con h=18 bajo macetas; al soltar ABAJO y seguir avanzando se levanta en x=341,5, con h=34.
+- Por tamaño: nueve ataques PAC/Frenzy/Cometa × bomber/drone/toucan de los niveles reales. Bajas por Aria entre 10–30 pasos, parábola sin impulso vertical continuo, aterrizaje posterior, cero reapariciones y cero solapamientos con plataformas activas; Valentina apunta en sentido contrario para aislar el ataque.
+- Por tamaño: 20 cruces de los cinco nenúfares (incluido el secreto revelado), ambas direcciones y empezando a 22 px o pegada al lateral. Con margen salta si hay arco; pegada bucea; cruza en 30–75 pasos sin penetraciones y vuelve a superficie.
+- Total: 70 casos con la aplicación real, más las dos comprobaciones de entrada; cero excepciones JS, console.error o HTTP ≥400. Sin mocks ni suites añadidas al repositorio; escenarios posicionados al inicio e invulnerabilidad para aislar los defectos, móvil emulado, sin afirmar partida humana continua ni dispositivo físico.
+- Evidencia fuera de Git en `%TEMP%/mision-tres-correcciones/`: `review.py`, `cases.js`, `review.json`, `input.py`, `input.json` y capturas `desktop/mobile-{crouch,air,lily}.png`; comprobaciones estáticas `node --check` y `git diff --check`.
+
 ## Arranque y evidencia
 - Stack estático completo, sin BD ni backend: `python -m http.server 4192 --bind 127.0.0.1` → `http://127.0.0.1:4192`.
 - `node --check` en todos los módulos ES, `git diff --check` y decodificación completa FFmpeg de los seis MP3 sin errores.

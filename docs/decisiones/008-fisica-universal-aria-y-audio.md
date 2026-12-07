@@ -14,6 +14,8 @@
 - Albufera: una zona `{x:280,y:160,w:5620,h:100}`, orillas a 152; fondos 216→230→244→258→244→230→216. Contenido recolocado, mismos IDs de cajas/estrellas; anguilas usan el solver y agua/reflejos usan clip rectangular.
 - `aria.js` contiene estado/órdenes y planificación de apoyos por parábola y movimiento futuro; `entities.js` queda para Valentina. Un único `moveBody` ejecuta todos los modos. Sin apoyo alcanzable, Aria frena; una recuperación solo comienza completamente fuera de pantalla y aterriza en un sólido seguro, nunca en Valentina colgada.
 - Aria transmite `dive` al solver al acompañar un buceo; sprite de superficie con cabeza fuera, cabeceo, espuma en patas y estela. El renderer no muta física.
+- Revisión: agachada camina al 45 % para salir de techos bajos y `setCrouch` la levanta al quedar libre. PAC/Frenzy/Cometa interceptan voladores con un impulso balístico inicial, arco libre y apoyo de aterrizaje, reutilizando `platformAfter`/`clearArc`/`moveBody`.
+- Ante obstáculos nadando, Aria busca salto aunque Valentina siga en el agua; sin arco libre bucea debajo. Un salto ascendente no se cancela por seguir tocando agua y todos los despegues se inicializan en un único punto.
 - `muzzlePos` centraliza bala y destello; colgada usa dx=12*facing, y+7 y `valentina_hang_shoot` a altura 38 durante 0,35 s.
 - Se copian los seis MP3 lineales suministrados a 192 kbps (Señor Herrero sin los 4,72 s iniciales). Preload auto; SFX/synth con ataque 5 ms y cola 0,0001, bus master→lowpass 2800 Hz→compresor→salida. Los MP3 conservan su reproductor único.
 
@@ -25,3 +27,4 @@
 
 ## 4. Verificación
 - Chrome real desktop y táctil emulado, motor/medios reales: recorridos, 35 checkpoints, cuatro salidas, contactos/móviles, nado/buceo, cañón y jefe/final. Evidencia y límites en `docs/VALIDACION.md`.
+- Revisión: salida agachada a ambos lados de tres techos, nueve ataques modo×volador y cinco nenúfares a ambos lados desde aproximación/contacto, en ambos tamaños; sin penetraciones ni errores.

@@ -80,7 +80,7 @@ export function updatePlayer(world, input, dt) {
   p.dive = down;
   setCrouch(world, p, down && p.grounded && !swimming && !p.hanging && !jump);
   const target = p.crouching
-    ? 0
+    ? direction * f.speed * 0.45
     : direction * f.speed * (swimming ? 0.8 : turbo ? 1.35 : 1);
   const accel = f.acceleration * (swimming ? 0.3 : 1) * dt;
   p.vx += clamp(target - p.vx, -accel, accel);

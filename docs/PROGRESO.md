@@ -1,5 +1,9 @@
 # Progreso Reciente — mision-valentina (máx. 120 líneas · más reciente arriba)
 
+- 2026-12-07 · fix-fisica-aria-y-audio (revisión) · Valentina camina agachada al 45 % y se levanta al salir; PAC/Frenzy/Cometa saltan hacia voladores con aterrizaje seguro; Aria supera nenúfares saltando o buceando.
+  Retirados la velocidad cero agachada, el bloqueo de salida del agua ligado solo a Valentina y la inicialización duplicada de saltos; todo movimiento conserva `moveBody`, sin impulso vertical continuo.
+  Chrome escritorio/táctil: 70 casos reales sin penetraciones ni errores, más teclado/joystick; detalles y evidencia en VALIDACION, D-008.
+
 - 2026-12-07 · fix-fisica-aria-y-audio · Solver universal de cuatro caras, pozos de cuevas abiertos y Albufera nivelada; Aria navega/salta/nada físicamente, disparo colgada HD con cañón único y seis MP3 lineales 192 kbps con SFX suaves.
   Retirados `solid`, las tres láminas/diques, teletransportes visibles/persecución vertical de Aria, el ascensor que tapaba el backstage y los orígenes duplicados de disparo; IA de Aria separada de Valentina por dominio.
   Chrome escritorio/táctil: cinco mundos/checkpoints, cuatro salidas subterráneas, plataformas móviles, agua, pose/cañón, jefe y seis pistas; evidencia y límites en VALIDACION, D-008.
