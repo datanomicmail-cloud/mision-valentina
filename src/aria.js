@@ -113,18 +113,15 @@ export function updateAria(world, input, dt) {
     a.grounded = false;
     a.leap = null;
     if (victim || !playerBar || playerBar.id !== bar.id) {
-      a.hanging = null;
-      a.regrabLock = 0.35;
-      const nextBar = playerBar || (p.vy < -80 && !p.dive
-        ? world.level.hangBars.filter((b) => (b.x - bar.x) * p.facing > 0 && Math.abs(b.x - bar.x) < 360)
-          .sort((x, y) => Math.abs(x.x - bar.x) - Math.abs(y.x - bar.x))[0] : null);
       hangLeap = victim ? planAttackJump(world, a, victim, a.mode === "pac" ? 460 : 260)
-        : nextBar ? planHangJump(world, a, nextBar, destination) : null;
-      if (!hangLeap && !p.dive) hangLeap = {
-        vx: clamp((destination - center(a)) * 7 + p.vx, -320, 320),
-        vy: Math.min(p.vy, -config.physics.jump * 0.92), t: 0.8,
-      };
-      if (!hangLeap) a.vy = 35;
+        : playerBar ? planHangJump(world, a, playerBar, destination)
+          : !p.dive ? planJump(world, a, destination) : null;
+      // Espera durante el salto de Valentina si aún no hay barra ni apoyo seguros.
+      if (hangLeap || p.dive || p.grounded || p.swimming) {
+        a.hanging = null;
+        a.regrabLock = 0.35;
+        if (!hangLeap) a.vy = 35;
+      }
     }
   }
   const outside = a.x + a.w < world.camera - 30 || a.x > world.camera + config.width + 30 || a.y > config.height + 30;

@@ -57,7 +57,7 @@
 - Agarre automático salvo con ABAJO; ABAJO suelta en seco y SALTAR impulsa (bloqueo 0,35 s), rebasar el extremo deja caer (0,30 s). Nado: brazada y buceo con ABAJO, sin botones extra.
 - Estrella +1,5 %, baja +4 %, caja +6 % (`gainSuper`), tope 100 % y HUD entero; SÚPER dura 10 s, con inmunidad, plasma perforante y Cometa. AU PIED/PAC/BUSCA tienen prioridad.
 - Plasma selecciona el blanco vivo más cercano a ≤280 px, delante y entre −72°/+25°; Triple/SÚPER centran su abanico en él con velocidad constante, sin alterar colisiones ni fases.
-- Aria planifica saltos entre apoyos y barras; espera sin apoyo ni barra alcanzable. Colgada usa `hanging`/`regrabLock` del solver y el renderer balancea `aria_hang` desde la boca en la barra. Solo inicia recuperación completamente fuera de pantalla con parábola hacia suelo libre; nunca aparece sobre Valentina suspendida.
+- Aria solo se engancha a la barra de Valentina; planifica saltos entre apoyos y barras y espera sin destino seguro, sin impulsos ciegos al soltar. Colgada usa `hanging`/`regrabLock` del solver; el renderer balancea `aria_hang` desde la boca. Solo Valentina activa resortes y tablones frágiles. Recuperación exclusivamente fuera de pantalla con parábola hacia suelo libre; nunca sobre Valentina suspendida.
 - Guardián (30 HP por tercios) vencible con 0% SÚPER y cero cajas: agacharse/AU PIED, saltar ondas/PAC y BUSCA revela núcleo.
 - `level.isFinalStage`, `level.exitX`, `level.arena`, `level.masterChest`, pistas por nombre y `totalBoxes` sustituyen los hardcodes de posición/meta.
 - Audio local solo con URL explícita; YouTube oficial `XdLmXLk5ItA` se crea tras pulsar en el final.

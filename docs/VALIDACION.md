@@ -1,5 +1,14 @@
 # Validación real — mision-valentina
 
+## fix-aria-y-enemigos · efectos secundarios de canHang · 2026-12-07
+- Stack estático completo: `python -m http.server 4195 --bind 127.0.0.1`; Chrome instalado vía Playwright (`channel=chrome`), escritorio 1280×720 y móvil táctil emulado 844×390 DPR 2, sin BD/backend/build.
+- Contactos con las 22 superficies bounce/crumble reales de los cinco mundos: 120 pasos por entidad/superficie/tamaño con `moveBody`/`updatePlatforms`. Aria permanece apoyada sin impulso, compresión ni colapso; Valentina conserva los siete resortes y los quince colapsos. Cero penetraciones de Aria.
+- Motor completo `Game.update`: Aria 240 pasos sobre `toldo` con Valentina debajo y otros 240 sobre `tablon-oeste-0` con Valentina en `calle-real`; cero rebotes/compresión, tablones activados o penetraciones. Sin reapariciones.
+- Aproximación de Aria a las 15 barras sin Valentina colgada: cero agarres/saltos accidentales. Comprobaciones adicionales del solver: rechaza otra barra y respeta bloqueo/ABAJO; acepta la barra de Valentina. Sin destino seguro Aria espera; ABAJO cae sin impulso. Al soltar hacia suelo, dos saltos planificados aterrizan en `balcon-azul`/`plaza-colonial`, sin penetraciones ni reapariciones.
+- Lianas 1→5 y 5→1 con `Game.update` en ambos tamaños: Aria visita las cinco colgada con la boca, 412/427 pasos, cero penetraciones/reapariciones; AU PIED conserva agarre y facing. Retirar la anticipación aumenta la separación temporal (máximo 166,11 px en sentido inverso). PAC mantiene prioridad delante/descarte fuera de cámara y duración de 69 pasos sin blanco.
+- Cero excepciones JS, console.error/warnings o HTTP ≥400; `node --check` de todos los módulos y `git diff --check`. Capturas inspeccionadas de Aria sobre toldo y colgada por la boca. Evidencia fuera de Git: `%TEMP%/mision-aria-review-fix/` (`review.py`, `focus.js`, `review.json`, `extra.py/json`, capturas y logs).
+- Límites: posiciones iniciales preparadas e invulnerabilidad para aislar contactos; simulación acelerada y móvil emulado, sin afirmar partida humana continua ni dispositivo físico. Se mantiene la deuda previamente registrada, fuera del alcance de esta revisión.
+
 ## fix-aria-y-enemigos · 2026-12-07
 - Stack estático completo sin BD/backend: `python -m http.server 4194 --bind 127.0.0.1`. Chrome instalado (`channel='chrome'`, Playwright), escritorio 1280×720 y móvil táctil emulado 844×390 DPR 2, motor real `Game.update` a 1/60 s.
 - AU PIED: persecución a ambos lados hasta 320 px/s, cancelación del salto anterior, facing de Valentina y acompañamiento del salto; error horizontal final respecto al talón ≤1,67 px, cero penetraciones. Teclado real y dos dedos (joystick + AU PIED/SALTAR) a velocidad normal confirman el flujo.
