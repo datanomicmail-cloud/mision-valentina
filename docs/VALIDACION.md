@@ -1,4 +1,17 @@
-# Comprobación real — corrección 1 de v1 arcade
+# Comprobación real — nitidez HD y corrección 1 de v1 arcade
+
+## Nitidez HD · 2026-12-07
+
+- Servidor real: `python -m http.server 4173 --bind 127.0.0.1`; sin BD, backend ni build.
+- Chromium real mediante Playwright: escritorio 1280×720 y 1920×1080; móvil táctil 844×390 con DPR 2.
+- Portada y partida capturadas en los tres tamaños, con inspección visual; también se cargaron los tres temas desde `Game.loadStage` del motor real.
+- Confirmados en ejecución buffer 1440×810, config 480×270, transformación `[3,0,0,3,0,0]`, suavizado activo/high y CSS auto en canvas y personajes de portada.
+- 17 assets cargados en cada contexto, cero errores/avisos de consola, excepciones JS, peticiones fallidas o respuestas HTTP ≥400.
+- Movimiento real por teclado (con salto/disparo) y por contacto táctil CDP; los personajes avanzan con el motor existente.
+- Confirmadas dimensiones nativas y transparencia de los 14 PNG; tres JPG 1376×768. `node --check` válido en todos los módulos ES y `git diff --check` sin errores.
+- Evidencia local fuera del repo: `%TEMP%/mision-nitidez-hd/` (12 capturas y `report.json`). Es emulación Chromium Retina; no se ha probado un iPhone físico.
+
+## Corrección 1 de v1 arcade
 
 Fecha: 2026-12-07. Servidor estático real en Windows:
 `python -m http.server 4173 --bind 127.0.0.1` → `http://127.0.0.1:4173`.

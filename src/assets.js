@@ -58,7 +58,7 @@ export function drawSprite(
 ) {
   const img = images.get(name);
   ctx.save();
-  ctx.translate(Math.round(x), Math.round(bottom));
+  ctx.translate(x, bottom);
   ctx.scale(facing / squash, squash);
   if (img)
     ctx.drawImage(
