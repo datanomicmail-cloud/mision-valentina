@@ -45,17 +45,24 @@ export async function loadAssets() {
     ].map(
       ([name, url]) =>
         new Promise((resolve) => {
+          const base = new URL(`../${url}`, import.meta.url).href;
+          let retried = false;
           const img = new Image();
           img.onload = () => {
             images.set(name, img);
             resolve();
           };
           img.onerror = () => {
+            if (!retried) {
+              retried = true;
+              img.src = `${base}?r=${Date.now()}`;
+              return;
+            }
             missing.push(url);
             console.warn(`Asset no disponible; se usa dibujo seguro: ${url}`);
             resolve();
           };
-          img.src = new URL(`../${url}`, import.meta.url).href;
+          img.src = base;
         }),
     ),
   );

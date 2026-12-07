@@ -185,10 +185,18 @@ export function drawPlatform(ctx, w, p) {
   if (p.shake > 0) ctx.translate(Math.sin(w.time * 95) * 1.5, 0);
   const theme = w.level.theme;
   if (p.submerged) {
-    ctx.fillStyle = "#314b50";
-    ctx.fillRect(p.x, p.y, p.w, p.h);
-    for (let x = p.x + 8; x < p.x + p.w; x += 22) {
-      ctx.fillStyle = "#60766c";
+    // Lecho y rocas de laguna con contorno suavizado, algas y sombra de fondo.
+    const rock = p.w < 200;
+    const grad = ctx.createLinearGradient(0, p.y, 0, p.y + p.h);
+    grad.addColorStop(0, rock ? "#446263" : "#355155");
+    grad.addColorStop(1, "#1e323c");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    if (rock) ctx.roundRect(p.x, p.y, p.w, p.h, [10, 10, 2, 2]);
+    else ctx.rect(p.x, p.y, p.w, p.h);
+    ctx.fill();
+    for (let x = p.x + 10; x < p.x + p.w - 6; x += 22) {
+      ctx.fillStyle = "#628275";
       ctx.beginPath();
       ctx.ellipse(x, p.y + 3, 5, 2, 0, 0, Math.PI * 2);
       ctx.fill();
