@@ -1,5 +1,9 @@
 # Progreso Reciente — mision-valentina (máx. 120 líneas · más reciente arriba)
 
+- 2026-12-07 · fix-super-jefe · El daño efectivo al Guardián carga +8 % por punto (+16 % por reflejo), solo fuera de Leyenda y tras validar escudo/coraza/núcleo.
+  Reutilizados `hitBoss` y `gainSuper` con tope 100 %, eliminando la exclusión del jefe como fuente de carga; sin rutas duplicadas ni código obsoleto que retirar.
+  Chrome real escritorio/móvil emulado: ocho casos por tamaño y combate completo desde 0 % hasta 100 %, sin carga bloqueada o durante Leyenda ni errores; D-010 y evidencia en VALIDACION.
+
 - 2026-12-07 · fix-aria-y-enemigos (revisión) · Resortes y tablones frágiles se activan solo con Valentina; Aria solo se engancha a su barra y espera si aún no hay destino seguro al soltar.
   Retirados el acoplamiento bounce/crumble a canHang, la elección anticipada de lianas y el impulso ciego; se reutilizan los planificadores de salto y el solver únicos.
   Chrome escritorio/móvil emulado: 22 superficies, 15 barras y lianas 1–5 en ambos sentidos; sin rebotes de Aria, colapsos autónomos, agarres accidentales ni errores JS. Evidencia en VALIDACION.

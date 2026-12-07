@@ -1,6 +1,6 @@
 import { config } from "./config.js";
 import { activePlatform, aimY, center, clamp, moveBody, overlap } from "./physics.js";
-import { hurtPlayer } from "./combat.js";
+import { gainSuper, hurtPlayer } from "./combat.js";
 import { burst, impact } from "./effects.js";
 
 // Tiempos de cada acción: el primer tramo del temporizador es el aviso (windup).
@@ -67,6 +67,8 @@ export function hitBoss(world, kind, damage = 1) {
     return;
   }
   b.hp = Math.max(0, b.hp - damage);
+  if (world.progress.superTimer === 0)
+    gainSuper(world, config.superGain.bossHit * damage);
   b.flash = 0.15;
   b.invulnerable = 0.3;
   world.shake = 0.15;
