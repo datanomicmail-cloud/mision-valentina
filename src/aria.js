@@ -15,6 +15,9 @@ export function createAria(player) {
     grounded: false,
     swimming: false,
     dive: false,
+    canHang: true,
+    hanging: null,
+    regrabLock: 0,
     leap: null,
     facing: 1,
     mode: "follow",
@@ -33,6 +36,12 @@ export function updateAria(world, input, dt) {
     a.cooldowns[key] = Math.max(0, a.cooldowns[key] - dt);
   a.timer = Math.max(0, a.timer - dt);
   a.scan = Math.max(0, a.scan - dt);
+  a.regrabLock = Math.max(0, a.regrabLock - dt);
+  const targets = [
+    ...world.enemies.filter((e) => !e.dead),
+    ...world.platforms.filter((b) => b.breakable && activePlatform(b)),
+    ...(world.boss && !world.boss.dead ? [world.boss] : []),
+  ];
   for (const [action, cooldown] of [
     ["defend", rules.defendCooldown],
     ["pac", rules.pacCooldown],
@@ -66,28 +75,26 @@ export function updateAria(world, input, dt) {
     } else if (action === "defend") {
       a.mode = "defend";
       a.timer = rules.defendDuration;
+      a.leap = null;
+      a.vy = Math.max(0, a.vy);
+      a.targetId = null;
       world.message("AU PIED · ¡Devuelve sus disparos!");
     } else {
       a.mode = "pac";
-      a.timer = 0.7;
+      a.timer = 1.15;
       a.bitten = false;
-      const targets = [
-        ...world.enemies.filter((e) => !e.dead),
-        ...world.platforms.filter((b) => b.breakable && activePlatform(b)),
-        ...(world.boss && !world.boss.dead ? [world.boss] : []),
-      ]
-        .filter((e) => distance(a, e) < 300)
-        .sort((x, y) => distance(a, x) - distance(a, y));
-      a.targetId = targets[0]?.id || null;
+      a.leap = null;
+      a.targetId = targets.filter((e) => distance(p, e) <= 320 &&
+        e.x + e.w >= world.camera && e.x <= world.camera + config.width &&
+        (e.y + e.h >= a.y + a.h - 14 || planAttackJump(world, a, e, 460)))
+        .sort((x, y) => {
+          const rank = (e) => Number((center(e) - center(p)) * p.facing < -14) * 2 + Number(Boolean(e.breakable));
+          return rank(x) - rank(y) || distance(a, x) - distance(a, y);
+        })[0]?.id || null;
     }
   }
   if (a.timer === 0) a.mode = "follow";
   const comet = world.progress.superTimer > 0 && a.mode === "follow" && a.scan === 0;
-  const targets = [
-    ...world.enemies.filter((e) => !e.dead),
-    ...world.platforms.filter((b) => b.breakable && activePlatform(b)),
-    ...(world.boss && !world.boss.dead ? [world.boss] : []),
-  ];
   const victim = a.mode === "pac"
     ? targets.find((e) => e.id === a.targetId)
     : (p.powers.frenzy > 0 || comet) && a.mode === "follow" && a.scan === 0
@@ -97,8 +104,28 @@ export function updateAria(world, input, dt) {
   const surfaces = world.platforms.filter(activePlatform);
   const water = waterAt(a, world);
   a.dive = Boolean(water && p.swimming && p.y > a.y + 18);
+  const bar = world.level.hangBars.find((b) => b.id === a.hanging);
+  const playerBar = world.level.hangBars.find((b) => b.id === p.hanging);
+  let hangLeap = null;
+  if (bar) {
+    a.y = bar.y - 4;
+    a.vy = 0;
+    a.grounded = false;
+    a.leap = null;
+    if (victim || !playerBar || playerBar.id !== bar.id) {
+      hangLeap = victim ? planAttackJump(world, a, victim, a.mode === "pac" ? 460 : 260)
+        : playerBar ? planHangJump(world, a, playerBar, destination)
+          : !p.dive ? planJump(world, a, destination) : null;
+      // Espera durante el salto de Valentina si aún no hay barra ni apoyo seguros.
+      if (hangLeap || p.dive || p.grounded || p.swimming) {
+        a.hanging = null;
+        a.regrabLock = 0.35;
+        if (!hangLeap) a.vy = 35;
+      }
+    }
+  }
   const outside = a.x + a.w < world.camera - 30 || a.x > world.camera + config.width + 30 || a.y > config.height + 30;
-  if (outside && !a.leap && (Math.abs(center(a) - center(p)) > 180 || a.y > config.height + 30)) {
+  if (outside && !a.hanging && !a.leap && (Math.abs(center(a) - center(p)) > 180 || a.y > config.height + 30)) {
     // La única recolocación ocurre fuera de cámara, antes de entrar con una parábola visible.
     const t = 0.9;
     const landing = surfaces.map((s) => platformAfter(s, t, world)).map((s) => ({
@@ -125,18 +152,25 @@ export function updateAria(world, input, dt) {
     a.leap.remaining -= dt;
     if (a.leap.remaining <= 0) a.leap = null;
   }
-  if (a.leap) a.vx = a.leap.vx;
+  const speed = victim ? (a.mode === "pac" ? 460 : 260) : a.mode === "defend" ? 320 : 165;
+  const followVx = clamp((destination - center(a)) * (a.mode === "defend" ? 14 : 7) +
+    (a.mode === "defend" ? p.vx : 0), -speed, speed);
+  if (a.leap && !hangLeap) a.vx = a.mode === "defend" ? followVx : a.leap.vx;
   else {
-    const speed = victim ? (a.mode === "pac" ? 440 : 260) : 165;
-    a.vx = clamp((destination - center(a)) * 7, -speed, speed);
-    let leap = victim && ["bomber", "drone", "toucan"].includes(victim.type) &&
+    a.vx = followVx;
+    if (a.hanging) a.vx = clamp((clamp(destination, bar.x, bar.x + bar.w) - center(a)) * 10 + p.vx, -speed, speed);
+    let leap = hangLeap || (!victim && playerBar && !a.hanging && (a.grounded || water)
+      ? planHangJump(world, a, playerBar, destination) : null);
+    if (!leap && a.mode === "defend" && !playerBar && (a.grounded || water) && p.vy < -80)
+      leap = { vx: followVx, vy: Math.min(-290, p.vy), t: 0.8 };
+    if (!leap && victim && victim.y + victim.h / 2 < a.y + a.h / 2 - 14 &&
       (a.grounded || water) && !a.dive
-      ? planAttackJump(world, a, victim, speed) : null;
-    if (!leap && a.grounded && !water && Math.abs(a.vx) > 6) {
+    ) leap = planAttackJump(world, a, victim, speed);
+    if (!leap && !a.hanging && a.grounded && !water && Math.abs(a.vx) > 6) {
       const direction = Math.sign(a.vx), foot = center(a) + direction * (a.w / 2 + 12);
       const support = surfaces.some((s) => foot >= s.x && foot <= s.x + s.w && Math.abs(s.y - a.y - a.h) < 5);
       const obstacle = surfaces.some((s) => overlap({ x: a.x + direction * 14, y: a.y, w: a.w, h: a.h - 2 }, s));
-      const higher = (victim || !p.hanging) && p.y + p.h < a.y + a.h - 18 && Math.abs(destination - center(a)) > 25;
+      const higher = (victim || !p.hanging) && p.y + p.h < a.y + a.h - 18;
       const unstable = surfaces.find((s) => s.id === a.platformId)?.shake > 0;
       const entersWater = world.level.waterZones.some((z) => foot >= z.x && foot <= z.x + z.w && z.y < a.y + a.h + 65);
       if ((!support && !entersWater) || obstacle || higher || unstable) {
@@ -158,11 +192,14 @@ export function updateAria(world, input, dt) {
       a.grounded = false; a.platformId = null;
     }
   }
-  if (Math.abs(a.vx) > 6) a.facing = Math.sign(a.vx);
+  if (a.mode === "defend") a.facing = p.facing;
+  else if (Math.abs(a.vx) > 6) a.facing = Math.sign(a.vx);
   moveBody(a, world, dt);
+  if (a.hanging) a.leap = null;
   if (victim && (a.mode !== "pac" || !a.bitten) &&
-      overlap({ x: a.x - 9, y: a.y - 9, w: a.w + 18, h: a.h + 18 }, victim)) {
+      overlap({ x: a.x - 14, y: a.y - 14, w: a.w + 28, h: a.h + 28 }, victim)) {
     a.bitten = true;
+    if (a.mode === "pac") a.timer = Math.min(a.timer, 0.15);
     if (victim === world.boss) hitBoss(world, "pac", 1);
     else if (victim.breakable) hitBlock(world, victim, 2);
     else hitEnemy(world, victim, 3, "pac", a.facing);
@@ -198,12 +235,15 @@ function clearArc(world, a, vx, vy, duration) {
 function planAttackJump(world, a, victim, speed) {
   const gravity = config.physics.gravity,
     dy = victim.y + victim.h / 2 - a.y - a.h / 2;
-  for (const launch of [350, 420, 480]) {
+  for (const launch of [290, 350, 420, 480]) {
     const discriminant = launch * launch + 2 * gravity * dy;
     if (discriminant <= 0) continue;
-    for (const intercept of [(launch - Math.sqrt(discriminant)) / gravity,
-      (launch + Math.sqrt(discriminant)) / gravity]) {
-      if (intercept < 0.12 || intercept > 0.65) continue;
+    const rising = (launch - Math.sqrt(discriminant)) / gravity,
+      falling = (launch + Math.sqrt(discriminant)) / gravity;
+    // Los blancos apoyados se alcanzan por encima del borde de su plataforma.
+    for (const intercept of ["drone", "bomber", "toucan"].includes(victim.type)
+      ? [rising, falling] : [falling, rising]) {
+      if (intercept < 0.04 || intercept > 0.65) continue;
       const vx = (center(victim) - center(a)) / intercept;
       if (Math.abs(vx) > speed) continue;
       for (const s of world.platforms.filter(activePlatform)) {
@@ -219,9 +259,24 @@ function planAttackJump(world, a, victim, speed) {
         landing = platformAfter(s, t, world);
         const x = a.x + vx * t;
         if (x < landing.x + 3 || x + a.w > landing.x + landing.w - 3) continue;
-        if (clearArc(world, a, vx, -launch, t)) return { vx, vy: -launch, t };
+        // El solver resuelve el contacto con el blanco/plataforma: no exigir un arco
+        // vacío hasta el aterrizaje, que descartaría morder bloques o subir tejados.
+        return { vx, vy: -launch, t };
       }
     }
+  }
+  return null;
+}
+function planHangJump(world, a, bar, destination) {
+  const gravity = config.physics.gravity, dy = bar.y - 4 - a.y;
+  for (const launch of [290, 350, 420, 480]) {
+    const discriminant = launch * launch + 2 * gravity * dy;
+    if (discriminant <= 0) continue;
+    const t = (launch + Math.sqrt(discriminant)) / gravity;
+    const x = clamp(destination + world.player.vx * t, bar.x + 8, bar.x + bar.w - 8);
+    const vx = (x - center(a)) / t;
+    if (Math.abs(vx) <= 320 && clearArc(world, a, vx, -launch, t))
+      return { vx, vy: -launch, t };
   }
   return null;
 }

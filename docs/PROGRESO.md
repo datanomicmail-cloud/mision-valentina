@@ -1,5 +1,13 @@
 # Progreso Reciente — mision-valentina (máx. 120 líneas · más reciente arriba)
 
+- 2026-12-07 · fix-aria-y-enemigos (revisión) · Resortes y tablones frágiles se activan solo con Valentina; Aria solo se engancha a su barra y espera si aún no hay destino seguro al soltar.
+  Retirados el acoplamiento bounce/crumble a canHang, la elección anticipada de lianas y el impulso ciego; se reutilizan los planificadores de salto y el solver únicos.
+  Chrome escritorio/móvil emulado: 22 superficies, 15 barras y lianas 1–5 en ambos sentidos; sin rebotes de Aria, colapsos autónomos, agarres accidentales ni errores JS. Evidencia en VALIDACION.
+
+- 2026-12-07 · fix-aria-y-enemigos · AU PIED al talón a 320 px/s, PAC visible/delante a 460 px/s con mordisco 14 px y agarre de boca HD con saltos entre lianas; cuatro enemigos recolocados sobre apoyos despejados.
+  Retirados la selección duplicada de blancos, el salto restringido a voladores y el veto del arco completo de ataque; se reutilizan `moveBody`, agarre/bloqueo y daño únicos, sin teletransportes visibles.
+  Chrome escritorio/táctil: lianas en ambos sentidos, comandos/ataques, 164 spawns y 70 regresiones sin penetraciones ni errores; deuda del hopper de Colombia documentada, detalles en VALIDACION y D-009.
+
 - 2026-12-07 · fix-fisica-aria-y-audio (revisión) · Valentina camina agachada al 45 % y se levanta al salir; PAC/Frenzy/Cometa saltan hacia voladores con aterrizaje seguro; Aria supera nenúfares saltando o buceando.
   Retirados la velocidad cero agachada, el bloqueo de salida del agua ligado solo a Valentina y la inicialización duplicada de saltos; todo movimiento conserva `moveBody`, sin impulso vertical continuo.
   Chrome escritorio/táctil: 70 casos reales sin penetraciones ni errores, más teclado/joystick; detalles y evidencia en VALIDACION, D-008.

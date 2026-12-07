@@ -104,7 +104,7 @@ export function moveBody(body, world, dt) {
     }
   }
   const landed = surfaces.find((p) => p.id === body.platformId);
-  if (body.canHang && landed?.bounce) {
+  if (body === world.player && landed?.bounce) {
     body.vy = -390;
     body.grounded = false;
     body.platformId = null;
@@ -112,8 +112,8 @@ export function moveBody(body, world, dt) {
     landed.compress = 0.25;
     world.audio.sfx("bounce");
   }
-  if (body.canHang && landed?.crumble && !landed.shake) landed.shake = 0.75;
-  // Agarre automático salvo con ABAJO mantenido (`dive`) o durante el bloqueo de reenganche.
+  if (body === world.player && landed?.crumble && !landed.shake) landed.shake = 0.75;
+  // Agarre automático salvo con ABAJO/bloqueo; Aria solo muerde la barra de Valentina.
   if (
     body.canHang &&
     !body.grounded &&
@@ -123,6 +123,7 @@ export function moveBody(body, world, dt) {
   ) {
     const bar = world.level.hangBars.find(
       (b) =>
+        (body === world.player || b.id === world.player.hanging) &&
         center(body) >= b.x &&
         center(body) <= b.x + b.w &&
         Math.abs(body.y + 4 - b.y) < 9 &&

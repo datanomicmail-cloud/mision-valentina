@@ -26,6 +26,7 @@ const spriteNames = [
   "valentina_crouch",
   "valentina_swim",
   "aria_swim",
+  "aria_hang",
 ];
 const images = new Map();
 export async function loadAssets() {

@@ -6,4 +6,5 @@
 - `src/scenery.js`: las fachadas coloniales se detectan por `p.w > 300 && p.y === 164`; corte limpio: marcar `facade: true` en las pasarelas de `levels/colombia.js`.
 - `src/scenery.js`: cuevas y barras se dibujan sin culling horizontal (con niveles ×2 son ~3–6 por mundo); aplicar el mismo `camera + config.width + margen`.
 - Nado: el hitbox sigue vertical (17×34) aunque el sprite es horizontal; si se ajusta, hacerlo en `setCrouch`/un único helper de pose, no en el renderer.
-- `levels/neon.js`: el mortero x=1310 (heredado de v3) nace sobre `ascensor-torre` y cae a él; recolocarlo sobre una superficie fija si molesta.
+- `src/enemies.js`: el hopper de Colombia #12 parte apoyado en `repisa-liana`, pero al perseguir hacia el borde puede saltar fuera y caer al barranco.
+  Corte limpio: prever su aterrizaje en la superficie antes del salto; la comprobación de borde actual solo actúa en suelo, sin cubrir el tramo aéreo.
