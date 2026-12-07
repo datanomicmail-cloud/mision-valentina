@@ -71,11 +71,11 @@ export const levels = [
         waves: 4,
         entries: {
           ground: [
-            { x: 385, y: 213 },
+            { x: 995, y: 213 },
             { x: 790, y: 213 },
           ],
           air: [
-            { x: 385, y: 90 },
+            { x: 995, y: 90 },
             { x: 790, y: 90 },
           ],
         },
@@ -86,11 +86,11 @@ export const levels = [
         waves: 5,
         entries: {
           ground: [
-            { x: 1290, y: 213 },
+            { x: 1920, y: 213 },
             { x: 1715, y: 213 },
           ],
           air: [
-            { x: 1290, y: 85 },
+            { x: 1920, y: 85 },
             { x: 1715, y: 85 },
           ],
         },
@@ -101,11 +101,11 @@ export const levels = [
         waves: 6,
         entries: {
           ground: [
-            { x: 2150, y: 213 },
+            { x: 2810, y: 213 },
             { x: 2605, y: 213 },
           ],
           air: [
-            { x: 2150, y: 90 },
+            { x: 2810, y: 90 },
             { x: 2605, y: 90 },
           ],
         },
@@ -231,15 +231,15 @@ export const levels = [
         waves: 4,
         entries: {
           ground: [
-            { x: 370, y: 159 },
+            { x: 1060, y: 229 },
             { x: 790, y: 229 },
           ],
           water: [
-            { x: 370, y: 230 },
+            { x: 1060, y: 230 },
             { x: 845, y: 230 },
           ],
           air: [
-            { x: 370, y: 75 },
+            { x: 1060, y: 75 },
             { x: 845, y: 75 },
           ],
         },
@@ -250,15 +250,15 @@ export const levels = [
         waves: 4,
         entries: {
           ground: [
-            { x: 1350, y: 187 },
+            { x: 2010, y: 229 },
             { x: 1770, y: 149 },
           ],
           water: [
-            { x: 1350, y: 230 },
+            { x: 2010, y: 230 },
             { x: 1805, y: 230 },
           ],
           air: [
-            { x: 1350, y: 70 },
+            { x: 2010, y: 70 },
             { x: 1805, y: 70 },
           ],
         },
@@ -269,15 +269,15 @@ export const levels = [
         waves: 5,
         entries: {
           ground: [
-            { x: 2310, y: 159 },
+            { x: 2400, y: 229 },
             { x: 2765, y: 149 },
           ],
           water: [
-            { x: 2310, y: 230 },
+            { x: 2400, y: 230 },
             { x: 2765, y: 230 },
           ],
           air: [
-            { x: 2310, y: 75 },
+            { x: 2970, y: 75 },
             { x: 2765, y: 75 },
           ],
         },
@@ -391,7 +391,7 @@ export const levels = [
       { type: "patrol", x: 360, y: 135 },
       { type: "toucan", x: 540, y: 50 },
       { type: "mortar", x: 730, y: 135 },
-      { type: "aquatic", x: 1170, y: 135 },
+      { type: "aquatic", x: 1230, y: 135 },
       { type: "bomber", x: 1570, y: 50 },
       { type: "toucan", x: 1330, y: 55 },
       { type: "shield", x: 1890, y: 88 },
@@ -406,11 +406,11 @@ export const levels = [
         waves: 4,
         entries: {
           ground: [
-            { x: 300, y: 135 },
+            { x: 380, y: 135 },
             { x: 745, y: 135 },
           ],
           air: [
-            { x: 300, y: 45 },
+            { x: 950, y: 45 },
             { x: 745, y: 45 },
           ],
         },
@@ -421,11 +421,11 @@ export const levels = [
         waves: 5,
         entries: {
           ground: [
-            { x: 1470, y: 135 },
+            { x: 1500, y: 135 },
             { x: 1865, y: 135 },
           ],
           air: [
-            { x: 1470, y: 45 },
+            { x: 2070, y: 45 },
             { x: 1865, y: 45 },
           ],
         },
@@ -436,11 +436,11 @@ export const levels = [
         waves: 5,
         entries: {
           ground: [
-            { x: 2270, y: 135 },
+            { x: 2900, y: 135 },
             { x: 2695, y: 135 },
           ],
           air: [
-            { x: 2270, y: 45 },
+            { x: 2900, y: 45 },
             { x: 2695, y: 45 },
           ],
         },
@@ -497,8 +497,8 @@ export const levels = [
       { id: "cine", x: 900, y: 220, w: 380, h: 62 },
       { id: "torre", x: 1390, y: 196, w: 340, h: 86 },
       { id: "club", x: 1820, y: 196, w: 420, h: 86 },
-      { id: "estacion", x: 2330, y: 222, w: 270, h: 60 },
-      { id: "salida", x: 2720, y: 242, w: 480, h: 40 },
+      { id: "estacion", x: 2330, y: 222, w: 420, h: 60 },
+      { id: "salida", x: 2750, y: 242, w: 450, h: 40 },
       { id: "cartel", x: 170, y: 195, w: 100, h: 9 },
       {
         id: "puente-neon",
@@ -560,11 +560,11 @@ export const levels = [
         waves: 6,
         entries: {
           ground: [
-            { x: 610, y: 189 },
+            { x: 1220, y: 191 },
             { x: 1015, y: 191 },
           ],
           air: [
-            { x: 610, y: 80 },
+            { x: 1220, y: 80 },
             { x: 1015, y: 80 },
           ],
         },
@@ -575,11 +575,11 @@ export const levels = [
         waves: 6,
         entries: {
           ground: [
-            { x: 1500, y: 167 },
+            { x: 2150, y: 167 },
             { x: 1945, y: 167 },
           ],
           air: [
-            { x: 1500, y: 60 },
+            { x: 2150, y: 60 },
             { x: 1945, y: 60 },
           ],
         },
@@ -590,11 +590,11 @@ export const levels = [
         waves: 6,
         entries: {
           ground: [
-            { x: 2050, y: 167 },
+            { x: 2720, y: 193 },
             { x: 2515, y: 193 },
           ],
           air: [
-            { x: 2050, y: 75 },
+            { x: 2720, y: 75 },
             { x: 2515, y: 75 },
           ],
         },
@@ -636,11 +636,11 @@ export const levels = [
     platforms: [
       // Pasarelas cada vez más altas; el último puente baja a una arena despejada.
       { id: "entrada-backstage", x: 0, y: 168, w: 450, h: 10 },
-      { id: "pasarela-cables", x: 510, y: 168, w: 310, h: 10 },
-      { id: "pasarela-focos", x: 890, y: 204, w: 400, h: 10 },
-      { id: "pasarela-tramoya", x: 1370, y: 184, w: 340, h: 10 },
-      { id: "pasarela-sonido", x: 1790, y: 166, w: 380, h: 10 },
-      { id: "pasarela-telon", x: 2250, y: 146, w: 350, h: 10 },
+      { id: "pasarela-cables", x: 510, y: 168, w: 410, h: 10 },
+      { id: "pasarela-focos", x: 920, y: 204, w: 370, h: 10 },
+      { id: "pasarela-tramoya", x: 1370, y: 184, w: 450, h: 10 },
+      { id: "pasarela-sonido", x: 1820, y: 166, w: 350, h: 10 },
+      { id: "pasarela-telon", x: 2250, y: 146, w: 470, h: 10 },
       {
         id: "atajo-escena",
         x: 450,
@@ -690,7 +690,6 @@ export const levels = [
       },
       { id: "foco-cenital", x: 2350, y: 96, w: 110, h: 10 },
       { id: "telon", x: 2510, y: 98, w: 90, h: 10 },
-      { id: "bajada-arena", x: 2600, y: 192, w: 120, h: 10 },
     ],
     boxes: [
       { id: "stage-5-box-1", x: 225, y: 106, power: "frenzy" },
@@ -710,10 +709,10 @@ export const levels = [
     enemies: [
       { type: "patrol", x: 300, y: 139 },
       { type: "shield", x: 660, y: 146 },
-      { type: "bomber", x: 1080, y: 95 },
+      { type: "bomber", x: 1110, y: 95 },
       { type: "hopper", x: 1430, y: 155 },
       { type: "mortar", x: 1690, y: 76 },
-      { type: "drone", x: 1900, y: 64 },
+      { type: "drone", x: 2200, y: 64 },
       { type: "hopper", x: 2310, y: 117 },
       { type: "shield", x: 2500, y: 117 },
       { type: "drone", x: 2610, y: 88 },
@@ -725,11 +724,11 @@ export const levels = [
         waves: 7,
         entries: {
           ground: [
-            { x: 220, y: 139 },
+            { x: 895, y: 139 },
             { x: 690, y: 139 },
           ],
           air: [
-            { x: 220, y: 50 },
+            { x: 895, y: 50 },
             { x: 690, y: 50 },
           ],
         },
@@ -740,11 +739,11 @@ export const levels = [
         waves: 7,
         entries: {
           ground: [
-            { x: 1170, y: 175 },
+            { x: 1790, y: 155 },
             { x: 1585, y: 155 },
           ],
           air: [
-            { x: 1170, y: 55 },
+            { x: 1790, y: 55 },
             { x: 1585, y: 55 },
           ],
         },
@@ -755,11 +754,11 @@ export const levels = [
         waves: 7,
         entries: {
           ground: [
-            { x: 2050, y: 137 },
+            { x: 2690, y: 117 },
             { x: 2485, y: 117 },
           ],
           air: [
-            { x: 2050, y: 45 },
+            { x: 2690, y: 45 },
             { x: 2485, y: 45 },
           ],
         },

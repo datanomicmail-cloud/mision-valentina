@@ -14,6 +14,10 @@ import { updateCollectibles } from "./collectibles.js";
 import { createBoss, updateBoss } from "./boss.js";
 import { clearSave, writeSave } from "./save.js";
 
+// Reaparecer o continuar nunca deja enemigos a quemarropa: se retiran los que están a menos de 160 px.
+const clearOfSpawn = (enemies, player) =>
+  enemies.filter((e) => Math.abs(center(e) - center(player)) >= 160);
+
 export class Game {
   constructor(audio, input, onEvent) {
     this.audio = audio;
@@ -102,8 +106,10 @@ export class Game {
     for (const gate of w.gates) if (gate.x < spawn.x) gate.cleared = true;
     w.player = createPlayer(spawn);
     w.aria = createAria(w.player);
+    w.enemies = clearOfSpawn(w.enemies, w.player);
     w.camera = clamp(spawn.x - 135, 0, w.level.width - config.width);
     this.captureCheckpoint(save.checkpoint, false);
+    w.player.invulnerable = 1.6;
     this.state = "PLAYING";
     this.paused = false;
     this.retryCount = 0;
@@ -120,7 +126,7 @@ export class Game {
       );
       return false;
     }
-    this.world.message("✦ Progreso guardado", 2);
+    this.world.message("✦ Checkpoint guardado", 2);
     return true;
   }
   saveAndReturnToTitle() {
@@ -189,6 +195,7 @@ export class Game {
   respawn() {
     // Un reemplazo sin estados intermedios; las cajas recogidas sobreviven por ID.
     const saved = structuredClone(this.checkpoint);
+    saved.enemies = clearOfSpawn(saved.enemies, saved.player);
     Object.assign(this.world, saved, {
       bullets: [],
       particles: [],
@@ -362,19 +369,24 @@ export class Game {
     }
   }
   gateEntry(gate, type) {
+    // La entrada segura (≥180 px) más cercana a Valentina: el refuerzo entra pronto en cámara.
     const medium =
       type === "eel"
         ? "water"
         : ["drone", "bomber", "toucan"].includes(type)
           ? "air"
           : "ground";
-    const w = medium === "air" ? 31 : type === "eel" ? 34 : 25;
-    return gate.entries[medium]
+    const w = medium === "air" ? 31 : type === "eel" ? 34 : 25,
+      player = center(this.world.player);
+    const entries = gate.entries[medium]
       .map((entry) => ({ ...entry, w }))
       .sort(
         (a, b) =>
-          Math.abs(b.x + w / 2 - center(this.world.player)) -
-          Math.abs(a.x + w / 2 - center(this.world.player)),
-      )[0];
+          Math.abs(a.x + w / 2 - player) - Math.abs(b.x + w / 2 - player),
+      );
+    return (
+      entries.find((entry) => Math.abs(entry.x + w / 2 - player) >= 180) ??
+      entries.at(-1)
+    );
   }
 }
