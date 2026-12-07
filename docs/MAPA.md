@@ -18,16 +18,18 @@
 - `src/entities.js`: Valentina, Aria, poderes y cuatro arquetipos. Hopper reutiliza el sprite Patrol con efecto eléctrico.
 - `src/boss.js`: Guardián con fases de reflejo, coraza y núcleo; solo usa las habilidades base.
 - `src/game.js`: único mundo mutable, estados, oleadas, proyectiles, cajas idempotentes y restauración atómica de checkpoint.
-- `src/renderer.js`: parallax sin costuras, sprites reales, efectos, plataformas y barra del jefe. No modifica física.
+- `src/renderer.js`: parallax sin costuras, sprites HD, efectos, plataformas y barra del jefe; buffer 1440×810 con `setTransform(3,0,0,3,0,0)` y suavizado de alta calidad. No modifica física.
 - `src/finale.js`: convergencia de cajas, fuegos/confeti, dedicatoria, pase animado y reproductor tras gesto.
 - `src/main.js`: integración DOM y bucle fijo 1/60 s; dt máximo 0,05 s y máximo cuatro pasos por frame.
-- `assets/sprites/*.png` / `assets/bg/*.jpg`: 14 sprites transparentes y tres fondos reales, incluidos en Git.
+- `assets/sprites/*.png` / `assets/bg/*.jpg`: 14 sprites transparentes HD nativos y tres fondos 1376×768, incluidos en Git; sin reducir a 64 px.
 
 ## 3. Índice de decisiones vigentes
 - D-001: arcade estático, un mundo/solver, entrada por fuentes, checkpoints atómicos y audio por gesto -> docs/decisiones/001-arquitectura-arcade-estatico.md
 - D-002: recorridos declarativos independientes, secretos y encuentros propios; alturas alcanzables con las habilidades base -> docs/decisiones/002-recorridos-independientes.md
+- D-003: assets HD nativos, buffer 3× sobre el mundo lógico y suavizado de alta calidad -> docs/decisiones/003-renderizado-hd.md
 
 ## 4. Invariantes y verificación
+- Mundo lógico 480×270 (`config`), buffer Canvas 1440×810; CSS `image-rendering: auto` en canvas y portada. Sprites anclados sin redondear para conservar movimiento subpíxel.
 - Pausa manual, blur y pestaña oculta limpian entradas y reloj; reanudar requiere gesto explícito.
 - 18 IDs de caja estables (seis por nivel, dos ocultas), Set persistente entre checkpoints; nueva partida lo limpia.
 - Checkpoint restaura juntas Valentina, Aria, corazones, cooldowns, enemigos, plataformas, secretos y jefe; sin reotorgar cajas.

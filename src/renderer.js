@@ -5,12 +5,15 @@ import { center } from "./physics.js";
 export class Renderer {
   constructor(canvas) {
     this.ctx = canvas.getContext("2d", { alpha: false });
-    this.ctx.imageSmoothingEnabled = false;
+    this.renderScale = canvas.width / config.width;
   }
   draw(game) {
     const ctx = this.ctx,
       w = game.world,
       t = w.time;
+    ctx.setTransform(this.renderScale, 0, 0, this.renderScale, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     ctx.save();
     ctx.fillStyle = w.level.sky;
     ctx.fillRect(0, 0, 480, 270);
@@ -158,7 +161,7 @@ export class Renderer {
     }
     ctx.globalAlpha = 1;
     ctx.restore();
-    // Grano de líneas tenue, sin filtrar ni suavizar los píxeles de los assets.
+    // Grano de líneas tenue en las mismas coordenadas lógicas del mundo.
     ctx.fillStyle = "#100c2010";
     for (let y = 0; y < 270; y += 3) ctx.fillRect(0, y, 480, 1);
     if (w.bossStarted && !w.boss.dead) this.drawBossHud(w);
