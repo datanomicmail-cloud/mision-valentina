@@ -9,7 +9,7 @@
 - El navegador debe conservar el control tras cancelaciones, pausas, caídas y reintentos sin perder el regalo.
 
 ## 2. Decisión e invariantes
-- HTML + Canvas lógico 480×270 (buffer 1440×810 y transformación 3×), módulos ES y Web Audio; Pages sirve directamente los archivos.
+- HTML + Canvas de altura lógica 270 (ancho adaptable y buffer 3× según D-006), módulos ES y Web Audio; Pages sirve directamente los archivos.
 - Un solo mundo en `Game.world`; solver de gravedad/plataformas y AABB compartidos en `physics.js`.
 - Acumulador 1/60 s, delta ≤0,05 y maxSteps=4; pausa en blur/visibilitychange limpiando reloj y entradas.
 - Entrada = unión de teclas físicas y Map de pointers; cada fuente se libera independientemente.

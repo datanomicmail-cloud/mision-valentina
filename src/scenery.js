@@ -1,3 +1,4 @@
+import { config } from "./config.js";
 import { drawSprite } from "./assets.js";
 
 export function drawScenery(ctx, w) {
@@ -339,7 +340,7 @@ export function drawWater(ctx, w, foreground = false) {
       ctx.beginPath();
       for (
         let x = Math.max(water.x, w.camera);
-        x <= Math.min(water.x + water.w, w.camera + 480);
+        x <= Math.min(water.x + water.w, w.camera + config.width);
         x += 3
       ) {
         const y = water.y + Math.sin(x * 0.07 + w.time * 2) * 1.4;
@@ -348,7 +349,7 @@ export function drawWater(ctx, w, foreground = false) {
       }
       ctx.stroke();
       for (let i = 0; i < 28; i++) {
-        const x = w.camera + ((i * 43.1 + Math.sin(w.time + i) * 6) % 480),
+        const x = w.camera + ((i * 43.1 + Math.sin(w.time + i) * 6) % config.width),
           y = water.y + 5 + ((i * 13) % water.h);
         ctx.fillStyle = i % 3 ? "#f2cd7a44" : "#b5f1e744";
         ctx.fillRect(x, y, 4 + Math.sin(w.time * 2 + i) * 3, 0.6);
@@ -363,9 +364,9 @@ export function drawAtmosphere(ctx, w) {
   for (let i = 0; i < 38; i++) {
     const x =
       w.camera +
-      ((((i * 97.31 - w.camera * 0.2 + t * (theme === "neon" ? 12 : 3)) % 520) +
-        520) %
-        520) -
+      ((((i * 97.31 - w.camera * 0.2 + t * (theme === "neon" ? 12 : 3)) % (config.width + 40)) +
+        (config.width + 40)) %
+        (config.width + 40)) -
       20;
     const y = 35 + ((i * 37.73) % 185) + Math.sin(t * 0.8 + i) * 12;
     ctx.save();

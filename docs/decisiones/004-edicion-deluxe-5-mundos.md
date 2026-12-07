@@ -15,11 +15,11 @@
 - Agua/cavernas dentro de 270 px, fondo seguro, muelles atravesables y trampolines de salida; los muros se rompen con dos rayos o un PAC.
 - `requiresBlockId` gobierna premios incluso cuando BUSCA ya reveló la caja.
 - `Game.progress` queda fuera del snapshot: cajas, estrellas, bajas premiadas y carga/tiempo SÚPER nunca retroceden con una muerte; replay limpia todo.
-- Bajas iniciales/oleadas tienen ID determinista; estrella +5, baja +12 y tope 100. SÚPER dura 10 s sin pausar su duración durante hitstop.
+- Bajas de enemigos precolocados tienen ID determinista; estrella +5, baja +12 y tope 100. SÚPER dura 10 s sin pausar su duración durante hitstop.
 - Plasma perforante conserva un `Set hitIds` por proyectil; AU PIED elimina explícitamente la gravedad del mortero reflejado.
 - Cometa reutiliza persecución de Aria y respeta órdenes manuales; `hitBoss` sigue filtrando todas las fases. Victoria base táctil verificada con dos corazones.
 - `isFinalStage`, `masterChest`, `totalBoxes` y pistas nominales eliminan índices mágicos; `boss` no es una pista de nivel.
-- 21 sprites y cinco fondos HD suministrados amplían el catálogo de D-003; buffer 1440×810 y smoothing high se conservan.
+- 21 sprites y cinco fondos HD suministrados amplían el catálogo de D-003; buffer 3× adaptable (D-006) y smoothing high se conservan.
 - Separar combate, IA, proyectiles, coleccionables y escenografía por dominio, sin despachadores paralelos. Hitstop solo se consume en `game.js`.
 
 ## 3. Qué se descartó y por qué

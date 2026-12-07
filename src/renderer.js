@@ -11,7 +11,16 @@ import { center } from "./physics.js";
 export class Renderer {
   constructor(canvas) {
     this.ctx = canvas.getContext("2d", { alpha: false });
-    this.renderScale = canvas.width / config.width;
+    this.resize();
+  }
+  resize() {
+    const canvas = this.ctx.canvas,
+      rect = canvas.getBoundingClientRect();
+    // Misma escala en ambos ejes: los móviles anchos muestran más recorrido.
+    canvas.width = Math.round(config.height * rect.width / rect.height * 3);
+    canvas.height = config.height * 3;
+    this.renderScale = 3;
+    config.width = canvas.width / this.renderScale;
   }
   draw(game) {
     const ctx = this.ctx,
@@ -22,15 +31,19 @@ export class Renderer {
     ctx.imageSmoothingQuality = "high";
     ctx.save();
     ctx.fillStyle = w.level.sky;
-    ctx.fillRect(0, 0, 480, 270);
+    ctx.fillRect(0, 0, config.width, config.height);
     const bg = getImage(w.level.bg),
       offset = Math.floor((w.camera / (w.level.width - config.width)) * 160);
-    if (bg) ctx.drawImage(bg, -offset, -45, 640, 360);
+    if (bg) {
+      const width = Math.max(640, config.width + 160),
+        height = width * bg.height / bg.width;
+      ctx.drawImage(bg, -offset, config.height - height, width, height);
+    }
     const shade = ctx.createLinearGradient(0, 100, 0, 270);
     shade.addColorStop(0, "#13132200");
     shade.addColorStop(1, "#1313229c");
     ctx.fillStyle = shade;
-    ctx.fillRect(0, 0, 480, 270);
+    ctx.fillRect(0, 0, config.width, config.height);
     if (w.shake > 0)
       ctx.translate(
         Math.round((Math.random() - 0.5) * 4),
@@ -70,47 +83,6 @@ export class Renderer {
         ctx.globalAlpha = 1;
       }
     }
-    for (const gate of w.gates)
-      if (!gate.cleared) {
-        ctx.globalAlpha = 0.55 + Math.sin(t * 8) * 0.15;
-        ctx.fillStyle = w.level.accent;
-        ctx.fillRect(gate.x, 45, 3, 197);
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = "#272336";
-        ctx.fillRect(gate.x - 9, 43, 22, 10);
-        ctx.fillRect(gate.x - 9, 236, 22, 6);
-        if (gate.active) {
-          ctx.font = "6px monospace";
-          ctx.textAlign = "center";
-          ctx.fillStyle = "#ffebba";
-          ctx.fillText(`OLEADA ${gate.wave}/${gate.waves}`, gate.x - 75, 80);
-        }
-      }
-    for (const gate of w.gates)
-      for (const entry of gate.pending) {
-        // Si la entrada está fuera de cámara, el aviso sigue visible en su borde.
-        const x = Math.max(
-          w.camera + 14,
-          Math.min(w.camera + 466, entry.x + entry.w / 2),
-        );
-        ctx.strokeStyle = Math.sin(t * 24) > 0 ? "#fff3b1" : "#8ff5e8";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.ellipse(
-          x,
-          entry.y + 12,
-          12 + entry.timer * 12,
-          11,
-          0,
-          0,
-          Math.PI * 2,
-        );
-        ctx.stroke();
-        ctx.fillStyle = "#fff3b1";
-        ctx.font = "bold 12px monospace";
-        ctx.textAlign = "center";
-        ctx.fillText("!", x, entry.y + 16);
-      }
     for (const box of w.boxes)
       if (!w.progress.collected.has(box.id)) {
         if (!box.hidden || box.revealed) {
@@ -174,15 +146,17 @@ export class Renderer {
       ctx.shadowBlur = friendly ? 10 : 4;
       ctx.lineWidth = bullet.h;
       ctx.lineCap = "round";
+      const x = center(bullet),
+        y = bullet.y + bullet.h / 2;
       ctx.beginPath();
-      ctx.moveTo(bullet.x - bullet.vx * 0.065, bullet.y - bullet.vy * 0.065);
-      ctx.lineTo(bullet.x + bullet.w / 2, bullet.y + bullet.h / 2);
+      ctx.moveTo(x - bullet.vx * 0.065, y - bullet.vy * 0.065);
+      ctx.lineTo(x, y);
       ctx.stroke();
       ctx.strokeStyle = friendly ? "#c2fff5" : "#fff1c4";
       ctx.lineWidth = friendly ? 1.4 : 1;
       ctx.beginPath();
-      ctx.moveTo(bullet.x - bullet.vx * 0.027, bullet.y);
-      ctx.lineTo(bullet.x + bullet.w / 2, bullet.y);
+      ctx.moveTo(x - bullet.vx * 0.027, y - bullet.vy * 0.027);
+      ctx.lineTo(x, y);
       ctx.stroke();
       if (bullet.bomb || bullet.music) {
         ctx.fillStyle = "#fff0c1";
@@ -228,7 +202,7 @@ export class Renderer {
     ctx.restore();
     // Grano de líneas tenue en las mismas coordenadas lógicas del mundo.
     ctx.fillStyle = "#100c2010";
-    for (let y = 0; y < 270; y += 3) ctx.fillRect(0, y, 480, 1);
+    for (let y = 0; y < config.height; y += 3) ctx.fillRect(0, y, config.width, 1);
     if (w.bossStarted && !w.boss.dead) this.drawBossHud(w);
   }
   drawPlayer(w) {
@@ -480,6 +454,8 @@ export class Renderer {
   drawBossHud(w) {
     const ctx = this.ctx,
       b = w.boss;
+    ctx.save();
+    ctx.translate((config.width - 480) / 2, 0);
     ctx.fillStyle = "#151323dd";
     ctx.fillRect(135, 25, 210, 21);
     ctx.fillStyle = "#66516a";
@@ -494,5 +470,6 @@ export class Renderer {
       240,
       34,
     );
+    ctx.restore();
   }
 }

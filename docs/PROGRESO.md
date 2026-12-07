@@ -1,12 +1,16 @@
 # Progreso Reciente — mision-valentina (máx. 120 líneas · más reciente arriba)
 
-- 2026-12-07 · v3-valencia-final-correccion-1 · Refuerzos de puerta siempre entran en cámara (entradas conectadas, la segura más cercana, homeX hacia la arena) y continuar/reaparecer es seguro (1,6 s, nada a <160 px); pirotecnia Nit del Foc y fecha «Viernes 25 de junio de 2027».
-  Retiradas entradas lejanas aisladas por huecos, la correa fija a la entrada, el freno de bordes para refuerzos, `bajada-arena` y el dibujo de un gradiente por chispa; fuegos extraídos de finale.js a fireworks.js.
-  Chromium: 15 puertas × 3 posiciones completadas (máx. 5,2 s hasta cámara, ≥181 px), 20 checkpoints sin daño, ocultación real por CDP y capturas del castillo.
+- 2026-12-07 · fix-movil-y-flujo · Fullscreen por gesto, campo visible uniforme, pad deslizante con liberación global y autoapuntado aéreo sin botones extra; Aria 58 px y acciones 62 px.
+  Retiradas barreras/oleadas/colas y el disparo solo horizontal; 83 enemigos con ≥165 px libres por checkpoint y un único plasma de velocidad constante.
+  Chromium 1280×720 y táctil 844×390: cinco recorridos, 20 checkpoints, multitouch, bajas aéreas desde suelo y jefe sin SÚPER; evidencia en VALIDACION, decisión D-006.
 
-- 2026-12-07 · v3-valencia-final · Pausa completa y guardado validado por checkpoint, refuerzos seguros con aviso, anguila/tucán HD, tres arreglos instrumentales y final CAC con pirotecnia/reflejos.
-  Retirados los refuerzos instantáneos en y=60, el filtro de distancia al jugador, los motivos genéricos de los tres primeros mundos y los fuegos/confeti DOM/CSS; se reutilizan snapshot, respawn, combate y fanfarria.
-  Chromium 1920×1080 y táctil 844×390: persistencia, 20 checkpoints, 15 puertas, ataques, audio opcional y limpieza por visibilidad/replay; evidencia y límites en VALIDACION, decisión D-005.
+- 2026-12-07 · v3-valencia-final-correccion-1 · Continuar/reaparecer seguro (1,6 s, nada a <160 px), pirotecnia Nit del Foc y fecha «Viernes 25 de junio de 2027».
+  Retirados `bajada-arena` y el dibujo de un gradiente por chispa; fuegos extraídos de finale.js a fireworks.js.
+  Chromium: 20 checkpoints sin daño, ocultación real por CDP y capturas del castillo.
+
+- 2026-12-07 · v3-valencia-final · Pausa completa y guardado validado por checkpoint, anguila/tucán HD, tres arreglos instrumentales y final CAC con pirotecnia/reflejos.
+  Retirados los motivos genéricos de los tres primeros mundos y los fuegos/confeti DOM/CSS; se reutilizan snapshot, respawn, combate y fanfarria.
+  Chromium 1920×1080 y táctil 844×390: persistencia, 20 checkpoints, ataques, audio opcional y limpieza por visibilidad/replay; evidencia y límites en VALIDACION, decisión D-005.
 
 - 2026-12-07 · v2-deluxe · Cinco mundos propios, 30 cajas, 232 estrellas, siete enemigos, agua/agarre, muros/cavernas, trampolines, plataformas frágiles y 10 s de Leyenda con assets HD suministrados.
   Progreso idempotente separado del checkpoint; retirados hardcodes de tres mundos/18 cajas, seriales de bajas y plataformas siempre unidireccionales. Combate, proyectiles y escenografía separados por dominio.

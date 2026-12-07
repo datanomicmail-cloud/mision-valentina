@@ -8,17 +8,9 @@ const starIds = new Set(
   levels.flatMap((_, stage) => createLevel(stage).stars.map((star) => star.id)),
 );
 const enemyIds = new Set(
-  levels.flatMap((level, stage) => [
-    ...level.enemies.map((_, i) => `stage-${stage}-enemy-${i}`),
-    ...level.gates.flatMap((gate) =>
-      Array.from({ length: gate.waves }, (_, wave) =>
-        Array.from(
-          { length: 3 },
-          (_, i) => `${gate.id}-wave-${wave + 1}-enemy-${i}`,
-        ),
-      ).flat(),
-    ),
-  ]),
+  levels.flatMap((level, stage) =>
+    level.enemies.map((_, i) => `stage-${stage}-enemy-${i}`),
+  ),
 );
 
 export function loadSave() {

@@ -22,7 +22,7 @@ export const config = {
     localAudioUrl: "", // Opcional: 'assets/audio/senor-herrero.mp3'. No se busca si está vacío.
     replayButton: "VOLVER A JUGAR ↻",
   },
-  width: 480,
+  width: 480, // Ancho visible actualizado por Renderer.resize; altura/física estables.
   height: 270,
   physics: {
     step: 1 / 60,

@@ -8,6 +8,8 @@
     />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="theme-color" content="#141322" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta property="og:title" content="Misión Secreta · Pulsa Start" />
     <meta
       property="og:description"
@@ -43,6 +45,7 @@
               aria-pressed="false"
             >
               SONIDO ON</button
+            ><button id="fullscreen" aria-label="Pantalla completa">⛶</button
             ><button id="pause" aria-label="Pausar">Ⅱ</button>
           </div>
           <div
@@ -132,19 +135,19 @@
           aria-label="Tu sorpresa de cumpleaños"
         ></section>
         <div id="controls" hidden aria-label="Controles táctiles">
-          <div class="dpad">
-            <button data-action="left" aria-label="Izquierda">◀</button
-            ><button data-action="right" aria-label="Derecha">▶</button>
-          </div>
+          <button class="move-pad" aria-label="Mover: desliza a izquierda o derecha">
+            <span aria-hidden="true">◀</span><span aria-hidden="true">▶</span>
+            <i class="move-thumb" aria-hidden="true"></i>
+          </button>
           <div class="commands">
             <button data-action="pac">
-              <b>PAC</b><small>MORDER · K</small
+              <b>🐾 PAC</b><small>MORDER <span class="key-hint">· K</span></small
               ><span class="cooldown"></span></button
             ><button data-action="defend">
-              <b>AU PIED</b><small>ESCUDO · L</small
+              <b>◈ AU PIED</b><small>ESCUDO <span class="key-hint">· L</span></small
               ><span class="cooldown"></span></button
             ><button data-action="search">
-              <b>BUSCA</b><small>OLFATEAR · I</small
+              <b>✧ BUSCA</b><small>OLFATEAR <span class="key-hint">· I</span></small
               ><span class="cooldown"></span>
             </button>
           </div>
@@ -155,7 +158,7 @@
               aria-label="Activar Modo Leyenda"
               aria-disabled="true"
             >
-              <b>★ SÚPER</b><small>0% · U / ⇧</small>
+              <b>★ SÚPER</b><small><span id="super-status">0%</span><span class="key-hint"> · U / ⇧</span></small>
             </button>
             <button data-action="jump" aria-label="Saltar">SALTAR</button
             ><button data-action="shoot" aria-label="Disparar">DISPARAR</button>
