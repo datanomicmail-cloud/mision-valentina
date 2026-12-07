@@ -72,25 +72,38 @@ export class Input {
         );
       button.addEventListener("contextmenu", (e) => e.preventDefault());
     }
-    const move = (e) => {
-      const rect = this.movePad.getBoundingClientRect();
-      press(this.pointers, e.pointerId,
-        e.clientX < rect.left + rect.width * 0.5 ? "left" : "right");
+    // Joystick horizontal: el knob sigue al dedo; ±4 % del centro es zona muerta.
+    const knob = this.movePad.querySelector(".move-knob");
+    this.padPointer = null;
+    const steer = (e) => {
+      const rect = this.movePad.getBoundingClientRect(),
+        offset = e.clientX - (rect.left + rect.width / 2),
+        reach = (rect.width - knob.offsetWidth) / 2 - 4;
+      this.setKnob(Math.max(-reach, Math.min(reach, offset)));
+      if (Math.abs(offset) < rect.width * 0.04) release(this.pointers, e.pointerId);
+      else press(this.pointers, e.pointerId, offset < 0 ? "left" : "right");
+    };
+    const letGo = (e) => {
+      release(this.pointers, e.pointerId);
+      if (e.pointerId !== this.padPointer) return;
+      this.padPointer = null;
+      this.setKnob(0);
     };
     this.movePad.addEventListener("pointerdown", (e) => {
       e.preventDefault();
       onGesture();
       if (!this.enabled) return;
       this.movePad.setPointerCapture(e.pointerId);
-      move(e);
+      this.padPointer = e.pointerId;
+      steer(e);
     });
     this.movePad.addEventListener("pointermove", (e) => {
-      if (this.pointers.has(e.pointerId) && this.movePad.hasPointerCapture(e.pointerId)) move(e);
+      if (e.pointerId === this.padPointer) steer(e);
     });
     for (const event of ["pointerup", "pointercancel", "lostpointercapture"])
-      this.movePad.addEventListener(event, (e) => release(this.pointers, e.pointerId));
+      this.movePad.addEventListener(event, letGo);
     for (const event of ["pointerup", "pointercancel"])
-      window.addEventListener(event, (e) => release(this.pointers, e.pointerId));
+      window.addEventListener(event, letGo);
     this.movePad.addEventListener("contextmenu", (e) => e.preventDefault());
     window.addEventListener("blur", () => this.clear());
     document.addEventListener("visibilitychange", () => {
@@ -111,7 +124,12 @@ export class Input {
     this.keyboard.clear();
     this.pointers.clear();
     this.edges.clear();
+    this.padPointer = null;
+    this.setKnob(0);
     this.paint();
+  }
+  setKnob(x) {
+    this.movePad.style.setProperty("--knob", `${x.toFixed(1)}px`);
   }
   paint() {
     for (const b of this.buttons)

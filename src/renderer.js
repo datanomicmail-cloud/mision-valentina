@@ -14,10 +14,12 @@ export class Renderer {
     this.resize();
   }
   resize() {
+    // Tamaño CSS real: cambia al mostrarse/ocultarse el dock táctil bajo el canvas.
     const canvas = this.ctx.canvas,
-      rect = canvas.getBoundingClientRect();
+      { clientWidth: width, clientHeight: height } = canvas;
+    if (!width || !height) return;
     // Misma escala en ambos ejes: los móviles anchos muestran más recorrido.
-    canvas.width = Math.round(config.height * rect.width / rect.height * 3);
+    canvas.width = Math.round(config.height * width / height * 3);
     canvas.height = config.height * 3;
     this.renderScale = 3;
     config.width = canvas.width / this.renderScale;
@@ -331,7 +333,7 @@ export class Renderer {
   }
   drawEnemy(w, e) {
     const ctx = this.ctx;
-    if (e.x < w.camera - 50 || e.x > w.camera + 530) return;
+    if (e.x < w.camera - 50 || e.x > w.camera + config.width + 60) return;
     if (e.flash > 0) ctx.globalAlpha = 0.5;
     const sprite = `enemy_${e.type === "hopper" ? "patrol" : e.type}`;
     if (

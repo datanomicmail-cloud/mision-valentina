@@ -77,6 +77,17 @@ canvas {
   image-rendering: auto;
   background: #1a192c;
 }
+/* Partida: el canvas ocupa el alto libre y el dock táctil va DEBAJO, nunca encima del suelo. */
+#screen:has(> #controls:not([hidden])) {
+  display: flex;
+  flex-direction: column;
+  background: #0e101d;
+}
+#screen:has(> #controls:not([hidden])) > canvas {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+}
 .overlay {
   position: absolute;
   inset: 0;
@@ -325,19 +336,20 @@ h1 i {
   font-size: clamp(7px, 1vw, 12px);
 }
 #controls {
-  position: absolute;
-  bottom: max(2%, env(safe-area-inset-bottom));
-  left: max(2%, env(safe-area-inset-left));
-  right: max(2%, env(safe-area-inset-right));
+  position: relative;
+  flex: 0 0 auto;
   z-index: 4;
   display: flex;
   justify-content: space-between;
-  align-items: end;
-  gap: 2%;
-  pointer-events: none;
+  align-items: center;
+  gap: 8px;
+  padding: 4px max(10px, env(safe-area-inset-right))
+    max(5px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  background: #0e101df0;
+  border-top: 1px solid #ffcf6a55;
+  box-shadow: 0 -8px 18px #0008, inset 0 1px #ffcf6a1f;
 }
 #controls button {
-  pointer-events: auto;
   position: relative;
   overflow: hidden;
   min-height: 40px;
@@ -362,40 +374,61 @@ h1 i {
 .actions {
   display: flex;
   gap: 6px;
-  align-items: end;
+  align-items: center;
 }
+/* Joystick horizontal: píldora translúcida y knob luminoso que sigue al dedo (--knob). */
 #controls .move-pad {
-  display: flex;
   flex: 0 0 156px;
   width: 156px;
-  height: 66px;
-  align-items: center;
-  justify-content: space-around;
-  border-radius: 22px;
-  font-size: 23px;
+  height: 62px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid #83ead144;
+  background: radial-gradient(ellipse at center, #83ead114, #0a0c18d9 72%);
+  box-shadow:
+    inset 0 2px 12px #000a,
+    0 0 14px #83ead114;
 }
-.move-thumb {
+#controls .move-pad:active {
+  transform: none;
+  background: radial-gradient(ellipse at center, #83ead11f, #0a0c18e6 72%) !important;
+}
+#controls .move-pad::before {
+  content: "";
   position: absolute;
-  width: 43%;
-  height: 80%;
-  top: 10%;
-  left: 28.5%;
-  border-radius: 18px;
-  background: #83ead155;
-  box-shadow: 0 0 15px #83ead177;
-  opacity: 0.3;
+  left: 16%;
+  right: 16%;
+  top: 50%;
+  height: 2px;
+  border-radius: 2px;
+  transform: translateY(-50%);
+  background: linear-gradient(90deg, #83ead100, #83ead140, #83ead100);
+}
+.move-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  transform: translate(calc(-50% + var(--knob, 0px)), -50%);
+  transition:
+    transform 70ms ease-out,
+    box-shadow 120ms;
+  background: radial-gradient(circle at 36% 30%, #f2fffb, #83ead1 46%, #3c9e8a);
+  box-shadow:
+    0 0 10px #83ead166,
+    inset 0 -3px 6px #0005;
+  opacity: 0.85;
   pointer-events: none;
 }
-.move-pad.left .move-thumb {
-  left: 4%;
+.move-pad.left .move-knob,
+.move-pad.right .move-knob {
   opacity: 1;
-}
-.move-pad.right .move-thumb {
-  left: 53%;
-  opacity: 1;
-}
-.commands {
-  align-self: end;
+  box-shadow:
+    0 0 20px #83ead1cc,
+    inset 0 -3px 6px #0004;
 }
 .commands button {
   color: var(--mint);
@@ -575,22 +608,15 @@ h1 i {
     transform: translateX(60%);
   }
 }
-@media (hover: hover) and (min-width: 1100px) {
-  #controls {
-    opacity: 0.7;
-  }
-  #controls:hover {
-    opacity: 1;
-  }
-}
 @media (max-aspect-ratio: 1/1) {
   #screen {
     width: 100vw;
     height: 100dvh;
   }
-  canvas {
-    position: absolute;
-    top: 15%;
+  #screen > canvas,
+  #screen:has(> #controls:not([hidden])) > canvas {
+    flex: 0 0 auto;
+    margin-top: 15dvh;
     height: auto;
     aspect-ratio: 16/9;
   }
@@ -630,7 +656,6 @@ h1 i {
     top: 24%;
   }
   #controls {
-    bottom: 8%;
     flex-wrap: wrap;
     gap: 14px;
   }
@@ -818,8 +843,6 @@ h1 i {
     width: 25%;
   }
   #controls {
-    left: 1.5%;
-    right: 1.5%;
     gap: 5px;
   }
   #controls button {
@@ -884,44 +907,21 @@ h1 i {
 }
 @media (pointer: coarse) and (max-width: 740px) {
   #controls {
-    display: grid;
-    grid-template-columns: 156px 1fr;
-    gap: 8px;
-  }
-  #controls .commands {
-    grid-column: 2;
-    grid-row: 1;
-    width: auto;
-    justify-self: end;
-  }
-  #controls .actions {
-    grid-column: 2;
-    justify-self: end;
+    gap: 6px;
   }
   #controls .move-pad {
-    grid-column: 1;
-    grid-row: 1 / 3;
-    align-self: end;
+    flex-basis: 120px;
+    width: 120px;
+  }
+  #controls .move-knob {
+    width: 40px;
+    height: 40px;
   }
   #controls .commands button,
   #controls .actions button {
-    min-width: 76px;
-    font-size: 13px;
-  }
-}
-@media (pointer: coarse) and (max-width: 480px) {
-  #controls .commands,
-  #controls .actions {
-    grid-column: 1 / 3;
-  }
-  #controls .commands {
-    justify-self: center;
-  }
-  #controls .move-pad {
-    grid-row: 2;
-  }
-  #controls .actions {
-    grid-row: 3;
+    min-width: 72px;
+    padding-inline: 5px;
+    font-size: 12px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

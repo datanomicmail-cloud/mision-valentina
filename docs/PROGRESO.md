@@ -1,5 +1,9 @@
 # Progreso Reciente — mision-valentina (máx. 120 líneas · más reciente arriba)
 
+- 2026-12-07 · fix-movil-y-flujo (corrección 1) · Culling de escenografía/plataformas/enemigos atado a `config.width` (en 844×390 ya se dibuja la terraza x=700); dock táctil en flujo bajo el canvas y joystick con knob.
+  Retirados los límites fijos 495/530/540, el overlay absoluto de controles, el grid ≤740/≤480, la opacidad hover y las flechas ◀ ▶; la pausa ya no oculta el dock.
+  Chromium 844×390 DPR2, 667×375, 390×844 y 1280×720: 0 px de solape, zona muerta y liberación con dos dedos; evidencia en VALIDACION.
+
 - 2026-12-07 · fix-movil-y-flujo · Fullscreen por gesto, campo visible uniforme, pad deslizante con liberación global y autoapuntado aéreo sin botones extra; Aria 58 px y acciones 62 px.
   Retiradas barreras/oleadas/colas y el disparo solo horizontal; 83 enemigos con ≥165 px libres por checkpoint y un único plasma de velocidad constante.
   Chromium 1280×720 y táctil 844×390: cinco recorridos, 20 checkpoints, multitouch, bajas aéreas desde suelo y jefe sin SÚPER; evidencia en VALIDACION, decisión D-006.

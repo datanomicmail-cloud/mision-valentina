@@ -7,12 +7,12 @@
 - URL: `http://127.0.0.1:4173`; esta entrega comprobada en 4183 (`python -m http.server 4183 --bind 127.0.0.1`). No abrir mediante `file://`.
 
 ## 2. Módulos y piezas canónicas
-- `index.html` / `styles.css`: portada sin spoilers, HUD, barra/botón SÚPER, controles, pausa, orientación y pase final.
+- `index.html` / `styles.css`: portada sin spoilers, HUD, barra/botón SÚPER, pausa, orientación y pase final. En partida `#screen` es columna flex: canvas arriba y dock `#controls` (72 px en móvil) debajo, nunca encima del suelo.
 - `src/config.js`: textos del regalo, pase, canción/MP3, nombres, física y cooldowns; editar aquí.
 - `src/assets.js`: única carga de 23 PNG HD y seis JPG 1376×768, incluido CAC Valencia; sprites bottom-center, orientados a derecha y con flip.
 - `src/physics.js`: AABB, distancias, único solver por ejes, agua, agarre, transporte, trampolines y temporizadores de plataformas.
 - `activePlatform` es el único filtro de superficies: excluye bloques rotos, plataformas colapsadas y secretos sin revelar; se usa también en bordes y proyectiles.
-- `src/input.js`: unión teclado + `Map<pointerId, action>`, pad deslizante con captura y liberación global; SALTAR se consume una vez, SÚPER usa U/Shift o botón táctil.
+- `src/input.js`: unión teclado + `Map<pointerId, action>`, joystick horizontal sin flechas (knob `--knob` sigue al dedo, zona muerta ±4 %) con captura y liberación global; SALTAR se consume una vez, SÚPER usa U/Shift o botón táctil.
 - `src/audio.js`: único planificador Web Audio por pista nominal; summer F#m/97, lagoon B/81, colombia D/180 BPM, neon/stage/boss y fanfarria. MP3 solo con `config.stageAudioUrls`, gesto, pausa y mute.
 - `src/levels.js`: cinco recorridos de 3200 px; seis cajas (dos ocultas), tres checkpoints adicionales y 16–18 enemigos orgánicos por mundo; ≥165 px libres de cada checkpoint y `totalBoxes` derivado.
 - `src/entities.js`: Valentina y Aria; precedencia agarre > nado > suelo/aire, PAC/BUSCA/AU PIED, autoapuntado en cono por disparo y persecución compartida Frenzy/Cometa.
@@ -25,7 +25,7 @@
 - `src/save.js`: único acceso a `mision-valentina-save-v3`; valida tipos, rangos e IDs reales y devuelve éxito de escritura. Constructor y restauración no escriben.
 - `src/effects.js`: partículas/anillos como datos de simulación; el renderer no modifica física ni temporizadores.
 - `src/scenery.js`: ladrillos/toldos, muelles/pilotes/agua, balcones/buganvillas/cavernas, metal neón y trusses/focos; atmósfera temática.
-- `src/renderer.js`: parallax, personajes, plasma, auras, partículas, jefe y campo visible adaptable; buffer de 810 px de alto, transformación 3× y suavizado high.
+- `src/renderer.js`: parallax, personajes, plasma, auras, partículas, jefe y campo visible adaptable; `resize()` mide `clientWidth×clientHeight` del canvas en cada cambio de estado/viewport; buffer de 810 px de alto, transformación 3× y suavizado high.
 - `src/main.js`: integración DOM, fullscreen/orientación por gesto con fallback nativo y bucle fijo 1/60 s; dt máximo 0,05 s y máximo cuatro pasos por frame.
 - `src/finale.js`: convergencia de cajas, CAC nocturna, pase y reproductor tras gesto; `closeFinale()` retira pirotecnia/listeners/medios.
 - `src/fireworks.js`: único castillo Nit del Foc (salvas, crisantemo/sauce/palmera/corazón, crackle, destellos y reflejos en estanques) con mezcla aditiva y dibujo agrupado.
@@ -36,10 +36,11 @@
 - D-003: assets HD nativos, buffer 3× y suavizado de alta calidad -> docs/decisiones/003-renderizado-hd.md
 - D-004: cinco mundos, progreso idempotente fuera del checkpoint, precedencia física y SÚPER sin saltarse las fases del jefe -> docs/decisiones/004-edicion-deluxe-5-mundos.md
 - D-005: guardado validado, restauración completa, reaparición segura, enemigos regionales, audio nominal y un canvas final -> docs/decisiones/005-guardado-spawns-y-final-cac.md
-- D-006: fullscreen uniforme, pad continuo, autoapuntado asistido y recorridos sin barreras artificiales -> docs/decisiones/006-movil-y-recorrido-continuo.md
+- D-006: fullscreen uniforme, dock táctil bajo el canvas, joystick continuo, autoapuntado asistido y recorridos sin barreras artificiales -> docs/decisiones/006-movil-y-recorrido-continuo.md
 
 ## 4. Invariantes y verificación
-- Altura lógica 270 y ancho visible adaptado al aspecto; Canvas 3× (1440×810 en 16:9). Fullscreen móvil horizontal ocupa 100vw×100dvh sin deformar; suavizado high y anclaje subpíxel.
+- Altura lógica 270 y ancho visible adaptado al aspecto del canvas; buffer 810 px de alto. Fullscreen móvil horizontal ocupa 100vw×100dvh sin deformar; suavizado high y anclaje subpíxel.
+- Todo culling horizontal (escenografía, plataformas, enemigos, proyectiles) usa `w.camera + config.width + margen`; prohibidos límites fijos tipo 480/540.
 - Pausa manual, blur y pestaña oculta limpian entradas/reloj; reanudar exige gesto explícito.
 - 30 IDs de caja y 232 IDs de estrella estables; bajas con IDs de nivel/enemigo. Morir no permite duplicar recompensas.
 - `Game.progress` conserva cajas, estrellas, bajas premiadas, `superMeter` y tiempo SÚPER; nueva partida lo limpia.

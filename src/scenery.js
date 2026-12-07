@@ -76,7 +76,7 @@ export function drawScenery(ctx, w) {
       } else ctx.fillRect(x, bar.y - 2, 1, 4);
     }
   }
-  for (let x = Math.floor(w.camera / 170) * 170; x < w.camera + 540; x += 170) {
+  for (let x = Math.floor(w.camera / 170) * 170; x < w.camera + config.width + 60; x += 170) {
     const platform = w.platforms.find(
       (p) =>
         p.x <= x + 40 &&
@@ -173,7 +173,7 @@ export function drawPlatform(ctx, w, p) {
     p.broken ||
     p.collapsed ||
     p.x + p.w < w.camera - 15 ||
-    p.x > w.camera + 495
+    p.x > w.camera + config.width + 25
   )
     return;
   if (p.hidden && !p.revealed) {

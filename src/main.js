@@ -59,7 +59,6 @@ function onEvent(type, value) {
   if (type === "pause") {
     $("screen").classList.toggle("paused", value);
     $("pause-panel").hidden = !value;
-    $("controls").hidden = value;
     $("pause").textContent = "Ⅱ";
     $("pause").setAttribute("aria-label", value ? "Continuar" : "Pausar");
     resetClock();
@@ -75,6 +74,8 @@ function onEvent(type, value) {
     $("title").hidden = value !== "TITLE";
     $("hud").hidden = !playing;
     $("controls").hidden = !playing;
+    // El dock aparece/desaparece bajo el canvas: re-medir antes del próximo dibujo.
+    renderer.resize();
     $("transition").hidden = value !== "STAGE_CLEAR";
     $("pause-panel").hidden = true;
     $("pause").textContent = "Ⅱ";
