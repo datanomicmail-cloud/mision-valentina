@@ -121,10 +121,14 @@ const updateMute = () => {
     audio.muted ? "Activar sonido" : "Silenciar sonido",
   );
 };
-function openTutorial(showBack = false) {
-  $("tutorial-close").hidden = !showBack;
+function openTutorial(mode = "start", showBack = false) {
+  const helpOnly = mode === "help";
+  $("tutorial-start").hidden = helpOnly;
+  $("tutorial-close").hidden = !helpOnly && !showBack;
+  $("tutorial-close").classList.toggle("primary", helpOnly);
+  $("tutorial-close").textContent = helpOnly ? "ENTENDIDO ✓" : "VOLVER";
   $("tutorial-panel").hidden = false;
-  $("tutorial-start").focus();
+  $(helpOnly ? "tutorial-close" : "tutorial-start").focus();
 }
 function startNewMission() {
   $("tutorial-panel").hidden = true;
@@ -144,18 +148,18 @@ $("start").addEventListener("click", () => {
   } else {
     void tryFullscreen();
     audio.unlock();
-    openTutorial(false);
+    openTutorial("start", false);
   }
 });
 $("new-game").addEventListener("click", (event) => {
   void tryFullscreen();
   event.currentTarget.blur();
   audio.unlock();
-  openTutorial(true);
+  openTutorial("start", true);
 });
 $("how-to-play").addEventListener("click", (event) => {
   event.currentTarget.blur();
-  openTutorial(true);
+  openTutorial("help");
 });
 $("tutorial-start").addEventListener("click", (event) => {
   event.currentTarget.blur();
