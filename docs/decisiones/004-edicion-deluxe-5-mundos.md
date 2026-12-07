@@ -1,6 +1,6 @@
 # D-004 — Edición Deluxe: cinco mundos y progreso persistente
 
-- **Estado:** vigente (reenganche, «sin botón de descenso» y carga +5/+12 sustituidos por D-007; colisiones/agua por D-008)
+- **Estado:** vigente (reenganche, «sin botón de descenso» y carga +5/+12 sustituidos por D-007; colisiones/agua por D-008; bloqueo de SÚPER en fases del jefe por D-011)
 - **Fecha:** 2026-12-07
 
 ## 1. Problema / medida real

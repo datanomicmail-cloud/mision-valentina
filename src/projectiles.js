@@ -87,7 +87,11 @@ export function updateBullets(w, dt) {
         !w.boss.dead &&
         overlap(b, w.boss)
       ) {
-        hitBoss(w, b.reflected ? "reflected" : "shot", b.reflected ? 2 : 1);
+        hitBoss(
+          w,
+          b.reflected ? "reflected" : b.pierce ? "super" : "shot",
+          b.reflected ? 3 : b.pierce ? 2 : 1,
+        );
         b.hitIds?.add("guardian");
         if (!b.pierce) b.life = 0;
       }

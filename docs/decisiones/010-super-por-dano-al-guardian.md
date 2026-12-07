@@ -1,6 +1,6 @@
 # D-010 — Carga SÚPER por daño efectivo al Guardián
 
-- **Estado:** vigente; amplía las fuentes de carga de D-007.
+- **Estado:** parcialmente sustituida por D-011 (`bossHit` pasa a 10 y SÚPER atraviesa defensas con 2 HP; se conserva `hitBoss`/`gainSuper` solo con `superTimer === 0`).
 - **Fecha:** 2026-12-07
 
 ## 1. Problema / medida real
