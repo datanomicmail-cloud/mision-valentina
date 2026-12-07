@@ -1,65 +1,63 @@
-# Validación real — Edición Deluxe · 2026-12-07
+# Validación real — v3 Valencia · 2026-12-07
 
 ## Arranque y alcance
-- Stack estático completo: `python -m http.server 4175 --bind 127.0.0.1` → `http://127.0.0.1:4175`.
-- 4173 estaba ocupado por otro servidor; también puede usarse el comando canónico del MAPA con un puerto libre. No existen BD, backend, dependencias de runtime ni build.
-- Chromium real mediante Playwright, canal Chrome: escritorio 1920×1080 y móvil táctil 844×390 DPR 2.
-- Evidencia local fuera de Git: `%TEMP%/mision-v2-deluxe/`; JSON `smoke`, `mechanics`, `combat`, `collection` e `input`, más capturas de los cinco mundos y mecánicas.
-- Se usa el motor exportado por `src/main.js`. DevTools prepara posiciones/tramos y adelanta pasos de 1/60 s del mismo `Game.update`; teclado y contactos CDP llegan al Input real.
-- En las comprobaciones aisladas de geometría/colección se retiran enemigos y se despejan puertas. No se ha añadido otro motor, modo de validación ni suite de mocks al repositorio.
+- Stack estático completo: `python -m http.server 4181 --bind 127.0.0.1` → `http://127.0.0.1:4181`.
+- No necesita BD, backend, instalación ni build. `node --check` sobre todos los módulos y `git diff --check` sin errores.
+- Chromium real, canal Chrome, con Playwright: escritorio 1920×1080 y móvil táctil 844×390 DPR 2.
+- Evidencia local fuera de Git: `%TEMP%/mision-v3-valencia/`; JSON `smoke`, `flows`, `gates`, `enemies`, `audio-save`, `lifecycle`, `review`, `geometry` y capturas de mundos, pausa, portada, enemigos y final.
+- Se usa el único motor exportado por `src/main.js`; DevTools prepara tramos/posiciones y llama a las reglas reales o adelanta pasos de 1/60 s. No hay otro mundo, mocks ni suite de tests añadida al repo.
+- Cero excepciones JS y respuestas HTTP ≥400 en el origen local. Los escenarios de almacenamiento deshabilitado generan los avisos explícitos esperados.
+- El embed oficial se creó sin errores HTTP/JS; Chrome emitió un aviso WebGPU de powerPreference en Windows al cargar el reproductor externo.
 
-## Recorridos, renderizado y colección
-| Mundo | Cajas / ocultas | Estrellas | Mecánicas propias |
-| --- | --- | --- | --- |
-| Tarde de Verano | 6 / 2 | 40 | Terrazas, toldos elásticos, tutorial |
-| Atardecer en La Albufera | 6 / 2 | 48 | Agua, muelles atravesables, barca móvil, nenúfares, barra |
-| Magia de Colombia | 6 / 2 | 48 | Balcones, lianas, dos muros y cavernas con salida elástica |
-| Noche de Neón | 6 / 2 | 48 | Ascensores, cable, plataformas frágiles |
-| Camino al Escenario | 6 / 2 | 48 | Trusses, atajo subterráneo, ascensos y jefe |
+## Pausa y persistencia
+- Constructor con almacenamiento vacío no crea partida; recargar una partida guardada conserva exactamente su JSON y savedAt hasta la siguiente escritura autorizada.
+- Recogidas una caja y una estrella reales y derrotado un enemigo con combat: carga 17%, tres Sets con un ID cada uno; primer checkpoint posterior guardado automáticamente.
+- Pausa → GUARDAR Y SALIR → recargar → CONTINUAR conserva nivel, checkpoint, caja, estrella, baja y 17% de carga; superTimer=0. Comprobado en ambos tamaños.
+- Reconstrucción de los 20 checkpoints en ambos tamaños: personajes en el punto declarado, puertas anteriores despejadas y snapshot reutilizable mediante respawn.
+- Reiniciar checkpoint tras gastar la carga conserva 0% y el tiempo Leyenda restante (~4,43–4,45 s); mantiene la caja, sin recargar SÚPER.
+- Reiniciar desde nivel 1 y NUEVA PARTIDA limpian Sets, carga, tiempo y localStorage. La transición real al segundo nivel guarda stage=1/checkpoint=0.
+- P/Esc pausan y continúan incluso con un botón enfocado; pausa limpia entradas. Taps reales en los botones nuevos y contacto táctil sostenido mueven a Valentina ~35 px sin atascar la entrada.
+- 15 guardados inválidos rechazados: tipos/rangos, IDs desconocidos/duplicados, arrays nulos, carga no numérica/fuera de rango y fecha inválida; formato válido aceptado.
+- Chrome con `--disable-local-storage` (sin sustituir métodos): la misión arranca, guardar falla de forma explícita y mantiene la pausa; nunca anuncia éxito.
+- La Caja Maestra elimina el guardado al entrar en FINALE; replay empieza desde nivel 1 sin volver a ofrecer el final.
 
-- 30 IDs de caja y 232 IDs de estrella únicos; recrear el nivel produce exactamente los mismos IDs.
-- Abiertas las 30 cajas mediante movimiento/contacto real, tras preparar el tramo de cada una sobre una superficie existente o en el agua. Las tres cámaras se abrieron con PAC antes de entrar; BUSCA reveló los diez secretos.
-- La caja de Verano sobre el segundo toldo se alcanzó saltando desde la plaza. No se activaron mejoras para acceder a las cajas; los poderes recibidos proceden de su apertura.
-- Capturados los cinco mundos en ambos tamaños; escenarios con arquitectura temática, agua/reflejos, mariposas, luciérnagas, neón y focos, plasma con estelas/anillos y sprites HD.
-- Buffer 1440×810 y mundo lógico 480×270, transformación 3×, suavizado high y sprites bottom-center conservados.
+## Refuerzos y enemigos
+- Ejercitadas las 15 puertas, 81 oleadas y 243 materializaciones con Game.updateGates y daño real de combat para avanzar por oleadas.
+- Antes de 0,65 s no aparecen refuerzos. Pendientes impiden incrementar wave/abrir puerta; enemigos vivos también. Cada oleada conserva tres IDs únicos deterministas.
+- Invadida una entrada en cada puerta: se reubica al otro extremo y su temporizador vuelve a 0,65 s. Todas las materializaciones observadas mantienen ≥180 px horizontales entre centros.
+- Captura y respawn con pendientes conservan IDs, posiciones y temporizadores de la cola de cada puerta.
+- Marcadores visibles en la entrada o borde de cámara; retirado el spawn y=60. Las entradas de suelo corresponden a superficies existentes y las de agua/vuelo a su medio.
+- Corregidos dos precolocados: patrulla de Escenario sobre la pasarela (antes quedaba debajo) y mortero de Colombia separado del último checkpoint (antes solapaba la reaparición).
+- Barrido de selección cada 0,5 px en las 15 arenas: distancia mínima 197,5 px. Las 30 entradas terrestres y 23 precolocados terrestres tienen soporte; ningún enemigo solapa los 20 puntos de reaparición.
+- Enemigo fuera del rango permanece en su coordenada declarada; entra en IA al alcanzar camera+520 y permanece activo para poder completar la arena aunque se aleje de cámara.
+- Eel: patrulla senoidal entre y≈223–237 dentro del agua de Albufera; charge 0,70 s y shock ≈0,45 s (resolución 1/60 s). Sobre el halo no daña; dentro baja 4→3 corazones.
+- Dos colisiones reales de plasma derrotan la anguila y premian su ID; el tucán cae ante una orden PAC ejecutada por Aria.
+- Toucan: desplazamiento inicial 0,54 px, aviso 0,55 s, arco rasante hasta y≈135 y remonte en 1,25 s; vuelve a patrulla sin salto de posición.
+- Sprites regionales, halo/chispas y aviso de picado capturados en escritorio y móvil; ambos evitan el solver terrestre.
 
-## Física y secretos
-- Agua: Valentina estabiliza en y≈190,23 y Aria nada junto a ella; cuatro corazones. SALTAR da brazada y permite salir a `muelle-entrada`: y=154, grounded y pies en y=188.
-- La brazada inicial resultó insuficiente para el muelle; se corrigió el impulso/límite vertical y se volvió a comprobar la salida. Caja oculta bajo el muelle accesible nadando a y≈190.
-- Barra: salto real engancha `barra-muelle` en y=111; desplazamiento lateral ≈45 px; SALTAR suelta con `regrabLock=0.25`, una sola carga de salto y velocidad ascendente.
-- Muro sólido: bloquea X exactamente en x=843 (borde derecho 860) y también la subida desde abajo (cara inferior y=178).
-- Dos disparos separados: HP 2→1→0; un PAC deja HP=0 y abre el acceso. BUSCA revela una caja cerrada sin recogerla; solo tras romper se obtiene el premio.
-- Trampolín de cueva: desde y=218 impulsa hasta y≈147 con velocidad aún ascendente; salida a la superficie dentro del mundo visible.
-- Plataforma frágil: inicia shake=0,75 s, colapsa quitando el soporte, emite chispas y vuelve tras 3 s.
-- Transporte móvil: en 1 s Valentina y puente Neón avanzan los mismos 37,87 px; pies exactamente en y=224. Movimiento, bordes y transporte comparten el filtro de plataformas activas.
+## Audio
+- Audio.update medido con AudioContext real: summer 97 BPM (paso 0,309278 s), lagoon 81 (0,370370 s), colombia 180 (0,166667 s); neon/stage 120 y boss 158 conservan sus motivos.
+- Tonalidades/arreglos: F#m con riff grave sincopado, B mayor con B–G#m–E–F# y arpegio cálido, D mayor con D–A7–G–Bm–A7, punteo y bajo alterno.
+- Por defecto stageAudioUrls={} no solicita audio ni genera 404; victoria reutiliza Audio.fanfare.
+- Slot opcional comprobado con audio WAV real generado temporalmente y URL explícita: reproduce por gesto, pausa detiene currentTime, continuar reanuda, mute silencia/detiene y cambiar pista libera el medio anterior.
+- No se incluyen grabaciones comerciales; la personalización MP3 acepta el archivo que configure el usuario.
 
-## Progreso, SÚPER y enemigos
-- Una estrella real suma 5%; reintentar y tocar su mismo ID mantiene 5% y una sola estrella recogida.
-- Veinte estrellas reales producen 100% y botón táctil pulsante; pulsarlo gasta la barra y activa exactamente 10 s: quedan 5 s tras 300 pasos y 0 tras otros 301.
-- Morir a mitad de Leyenda conserva el tiempo restante y no recupera la carga gastada; las cajas/estrellas recogidas no se reotorgan. Replay limpia cajas, estrellas, bajas premiadas, carga y tiempo.
-- Una baja suma 12%; restaurar checkpoint y volver a derrotar el mismo enemigo mantiene 12% y un único ID premiado.
-- Un único rayo perforante atraviesa un escudo durante varios pasos: HP 5→2, con un único ID en su Set, sin impactos duplicados. Contacto enemigo con invulnerabilidad normal=0 conserva cuatro corazones en Leyenda.
-- Cometa comparte persecución con Frenzy y respeta AU PIED/PAC/BUSCA; contra el jefe todos los golpes pasan por `hitBoss`.
-- Mortero real: proyectil con gravity=350 y velocidad ascendente parabólica; AU PIED lo refleja como player/reflected y gravity=0 explícito.
-- Anfibio real: salto y onda de 160 px/s, sin gravedad y a ras del suelo/superficie; dron bombardero: bomba vertical vx=0, gravity=125 y nota musical.
-- Patrol, shield, hopper y drone mantienen sus comportamientos; las oleadas usan IDs estables por puerta/oleada/posición.
-
-## Jefe, pase y controles móviles
-- Arena del quinto mundo preparada en DevTools; combate íntegro con contactos táctiles CDP reales simultáneos (DISPARAR sostenido + AU PIED/PAC/BUSCA).
-- Victoria pasando por fases 1→2→3, con cero cajas, cero SÚPER, cero reintentos y dos corazones restantes. Sin modificar HP, fases ni aplicar daño desde DevTools.
-- Caminata táctil hasta la Caja Maestra abre FINALE; pase Arde Bogotá, 25 / 26 de junio de 2027, Valencia y contador 0/30 correcto.
-- Antes del gesto de celebración: cero iframes. Tras pulsar: `https://www.youtube-nocookie.com/embed/XdLmXLk5ItA?playsinline=1&rel=0`; `localAudioUrl` vacío no solicita MP3.
-- Unión de fuentes: soltar D mantiene derecha mientras su contacto táctil siga activo; touchCancel libera el pointer sin movimiento atascado.
-- Blur limpia teclado/pointers y pausa; CONTINUAR reactiva la entrada por gesto. Se conserva el manejador de visibilitychange y el reloj fijo original.
-- Cero excepciones JS, avisos/errores de consola y respuestas HTTP ≥400 en las comprobaciones documentadas.
-- `node --check` sobre todos los módulos y `git diff --check`: sin errores.
+## Final CAC y ciclo de vida
+- Apertura por el flujo real de la Caja Maestra con la arena preparada como vencida; no se repite aquí la batalla integral del Guardián ya documentada en Deluxe.
+- Fondo CAC 1376×768 cargado, pase ARDE BOGOTÁ · 25 / 26 de junio de 2027 · Valencia, dedicatoria de config y enlace oficial XdLmXLk5ItA conservados.
+- Un canvas animado detrás del pase: cohetes con estela, palmeras multicolor, sauces dorados, corazones y reflejos en el estanque; capturas en ambos tamaños.
+- Sin iframe antes del gesto; activar la celebración crea `https://www.youtube-nocookie.com/embed/XdLmXLk5ItA?playsinline=1&rel=0`.
+- Visibilidad real comprobada conectando por CDP con no_defaults=True: Playwright normal fuerza foco/visibilidad y no sirve para comprobar ocultación real.
+- Cambiar a otra pestaña produce document.hidden=true y canvas completamente transparente; volver reanuda la animación con reloj reiniciado.
+- DOMDebugger registra 3 listeners visibilitychange durante el final y 2 tras replay (los del motor/input). Canvas retenido queda transparente e invariable tras cerrar: RAF cancelado y listener retirado.
 
 ## Recorrido del revisor y límites
-1. Arranca el servidor, juega Verano y prueba ambos toldos; recoge estrellas y activa ★ SÚPER con U/Shift o el botón.
-2. En Albufera entra al agua, da brazadas hasta el muelle y usa BUSCA bajo el primero; salta hacia la barra y suéltate con SALTAR.
-3. En Colombia rompe los muros de x=860/2060 con dos rayos o PAC; baja, BUSCA, recoge el tesoro y usa el trampolín de salida.
-4. En Neón pisa el rótulo x=715 o cabina x=1880 para comprobar colapso/retorno; prueba puente, ascensores y cables.
-5. En Escenario abre el atajo x=450 y llega a la arena; refleja, muerde y busca con la barra vacía. Abre la Caja Maestra y activa la celebración.
-- La colección se verificó por tramos preparados, no como una partida humana continua con todas las oleadas. El objetivo de 12–15 minutos requiere cronometraje de una primera partida humana; no se afirma haberlo medido.
-- Emulación táctil de Chromium, sin dispositivo iOS/Safari físico. La reproducción externa depende de YouTube y de la conexión del destinatario.
+1. Arranca en 4181, recoge caja/estrellas, supera la primera puerta y alcanza la bandera; pausa, guarda/sal, recarga y continúa.
+2. Desde pausa prueba ambos reinicios; el de checkpoint conserva carga gastada y el de nivel 1 borra el progreso.
+3. En Albufera busca la primera anguila en x≈480; espera el destello cian/dorado y esquiva el halo por arriba. En Colombia el primer tucán patrulla en x≈540.
+4. Activa una puerta y muévete hacia el marcador: debe cambiar de extremo y volver a avisar; nunca abrir antes de resolver pendientes/enemigos.
+5. Escucha las tres primeras pistas y prueba mute/pausa; en el final observa CAC/reflejos, cambia de pestaña y usa Volver a jugar.
+- No se afirma una partida humana continua ni se ha medido su duración. Oleadas, restauraciones y enemigos se validaron por tramos preparados con las reglas reales.
+- La base Deluxe (física, secretos y jefe táctil sin SÚPER) conserva su evidencia en la versión anterior de este documento en Git; v3 añade los flujos detallados arriba.
+- Móvil emulado en Chromium; quedan fuera dispositivos físicos y Safari/iOS. MP3 de producción requiere configurar un archivo real; la reproducción de YouTube depende de su servicio/conexión.
 - No se ejecutan push, PR ni despliegue desde este worktree.

@@ -1,5 +1,9 @@
 # Progreso Reciente — mision-valentina (máx. 120 líneas · más reciente arriba)
 
+- 2026-12-07 · v3-valencia-final · Pausa completa y guardado validado por checkpoint, refuerzos seguros con aviso, anguila/tucán HD, tres arreglos instrumentales y final CAC con pirotecnia/reflejos.
+  Retirados los refuerzos instantáneos en y=60, el filtro de distancia al jugador, los motivos genéricos de los tres primeros mundos y los fuegos/confeti DOM/CSS; se reutilizan snapshot, respawn, combate y fanfarria.
+  Chromium 1920×1080 y táctil 844×390: persistencia, 20 checkpoints, 15 puertas, ataques, audio opcional y limpieza por visibilidad/replay; evidencia y límites en VALIDACION, decisión D-005.
+
 - 2026-12-07 · v2-deluxe · Cinco mundos propios, 30 cajas, 232 estrellas, siete enemigos, agua/agarre, muros/cavernas, trampolines, plataformas frágiles y 10 s de Leyenda con assets HD suministrados.
   Progreso idempotente separado del checkpoint; retirados hardcodes de tres mundos/18 cajas, seriales de bajas y plataformas siempre unidireccionales. Combate, proyectiles y escenografía separados por dominio.
   Chromium 1920×1080 y táctil 844×390 sin errores JS/HTTP; 30 cajas, nado/salida, agarre, rotura, carga/reintento y jefe base táctil verificados; evidencia y límites en VALIDACION.

@@ -1,6 +1,7 @@
 // Edita aquí el regalo y todos los textos de la pantalla final.
 export const config = {
   names: { player: "Valentina", dog: "Aria" },
+  stageAudioUrls: {}, // URLs MP3 explícitas por clave summer/lagoon/colombia/neon/stage/boss.
   finale: {
     eyebrow: "MISIÓN CUMPLIDA · LA SORPRESA ERA PARA TI",
     title: "¡Feliz cumpleaños, Valentina!",

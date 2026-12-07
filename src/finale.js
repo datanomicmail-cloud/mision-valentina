@@ -1,5 +1,165 @@
 import { config } from "./config.js";
 import { totalBoxes } from "./levels.js";
+let disposeFinale = null;
+
+export function closeFinale() {
+  disposeFinale?.();
+  disposeFinale = null;
+}
+
+function startFireworks(canvas) {
+  const ctx = canvas.getContext("2d"),
+    sparks = [],
+    rockets = [];
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let raf = 0,
+    last = 0,
+    launch = 0,
+    width = 0,
+    height = 0,
+    stopped = false;
+  const resize = () => {
+    const ratio = Math.min(2, devicePixelRatio || 1);
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  };
+  function trail(particle, alpha, lineWidth) {
+    const horizon = height * 0.68;
+    ctx.strokeStyle = particle.color;
+    ctx.shadowColor = particle.color;
+    ctx.shadowBlur = 5;
+    ctx.lineWidth = lineWidth;
+    ctx.globalAlpha = alpha;
+    ctx.beginPath();
+    ctx.moveTo(particle.px, particle.py);
+    ctx.lineTo(particle.x, particle.y);
+    ctx.stroke();
+    if (particle.y < horizon) {
+      ctx.shadowBlur = 0;
+      ctx.globalAlpha = alpha * 0.23;
+      const ripple = Math.sin(particle.y * 0.12 + last * 0.002) * 3;
+      ctx.beginPath();
+      ctx.moveTo(
+        particle.px + ripple,
+        horizon + (horizon - particle.py) * 0.42,
+      );
+      ctx.lineTo(
+        particle.x + ripple + 2,
+        horizon + (horizon - particle.y) * 0.42,
+      );
+      ctx.stroke();
+    }
+  }
+  function explode(rocket) {
+    const kind = Math.floor(Math.random() * 3),
+      count = reduced ? 40 : 100;
+    const hue = Math.random() * 360,
+      scale = height / 540;
+    for (let i = 0; i < count; i++) {
+      const angle = (i / count) * Math.PI * 2,
+        speed = 35 + Math.random() * 95;
+      let vx = Math.cos(angle) * speed,
+        vy = Math.sin(angle) * speed;
+      if (kind === 2) {
+        vx = 16 * Math.sin(angle) ** 3 * 7;
+        vy =
+          -(
+            13 * Math.cos(angle) -
+            5 * Math.cos(2 * angle) -
+            2 * Math.cos(3 * angle) -
+            Math.cos(4 * angle)
+          ) * 7;
+      }
+      const life = kind === 1 ? 3.2 : 1.8 + Math.random();
+      sparks.push({
+        x: rocket.x,
+        y: rocket.y,
+        px: rocket.x,
+        py: rocket.y,
+        vx: vx * scale,
+        vy: vy * scale,
+        life,
+        maxLife: life,
+        gravity: (kind === 1 ? 38 : 28) * scale,
+        color: kind === 1 ? "#ffd475" : `hsl(${hue + (i % 5) * 18} 100% 78%)`,
+      });
+    }
+  }
+  function frame(now) {
+    raf = 0;
+    if (stopped || document.hidden) return;
+    const dt = last ? Math.min(0.04, (now - last) / 1000) : 0;
+    last = now;
+    ctx.clearRect(0, 0, width, height);
+    launch -= dt;
+    if (launch <= 0) {
+      rockets.push({
+        x: width * (0.1 + Math.random() * 0.8),
+        y: height * 0.74,
+        vx: (Math.random() - 0.5) * 35,
+        vy: -height * 0.52,
+        target: height * (0.08 + Math.random() * 0.28),
+        color: "#fff1c1",
+      });
+      launch = reduced ? 2 : 0.5 + Math.random() * 0.5;
+    }
+    for (let i = rockets.length - 1; i >= 0; i--) {
+      const rocket = rockets[i];
+      rocket.px = rocket.x;
+      rocket.py = rocket.y + height * 0.028;
+      rocket.x += rocket.vx * dt;
+      rocket.y += rocket.vy * dt;
+      trail(rocket, 0.95, 2);
+      if (rocket.y <= rocket.target) {
+        explode(rocket);
+        rockets.splice(i, 1);
+      }
+    }
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const spark = sparks[i];
+      spark.life -= dt;
+      if (spark.life <= 0) {
+        sparks.splice(i, 1);
+        continue;
+      }
+      spark.px = spark.x - spark.vx * 0.045;
+      spark.py = spark.y - spark.vy * 0.045;
+      spark.x += spark.vx * dt;
+      spark.y += spark.vy * dt;
+      spark.vx *= Math.exp(-dt * 0.7);
+      spark.vy += spark.gravity * dt;
+      const flicker = spark.life < 0.7 ? 0.6 + Math.random() * 0.4 : 1;
+      trail(spark, (spark.life / spark.maxLife) * flicker, 2.2);
+    }
+    ctx.globalAlpha = 1;
+    ctx.shadowBlur = 0;
+    raf = requestAnimationFrame(frame);
+  }
+  const visibility = () => {
+    cancelAnimationFrame(raf);
+    raf = 0;
+    last = 0;
+    if (document.hidden) {
+      rockets.length = sparks.length = 0;
+      ctx.clearRect(0, 0, width, height);
+    } else if (!stopped) raf = requestAnimationFrame(frame);
+  };
+  resize();
+  window.addEventListener("resize", resize);
+  document.addEventListener("visibilitychange", visibility);
+  if (!document.hidden) raf = requestAnimationFrame(frame);
+  return () => {
+    stopped = true;
+    cancelAnimationFrame(raf);
+    document.removeEventListener("visibilitychange", visibility);
+    window.removeEventListener("resize", resize);
+    rockets.length = sparks.length = 0;
+    ctx.clearRect(0, 0, width, height);
+  };
+}
 function node(tag, text, className) {
   const element = document.createElement(tag);
   if (text) element.textContent = text;
@@ -8,27 +168,12 @@ function node(tag, text, className) {
 }
 
 export function showFinale(container, audio, onReplay, collected) {
+  closeFinale();
   const c = config.finale;
   container.replaceChildren();
   container.hidden = false;
-  const confetti = node("div", null, "celebration");
-  confetti.setAttribute("aria-hidden", "true");
-  for (let i = 0; i < 55; i++) {
-    const piece = node("i", null, "confetti");
-    piece.style.cssText = `left:${Math.random() * 100}%;background:${["#ffcf6a", "#83ead1", "#ff8baa", "#fff3db"][i % 4]};animation-duration:${3 + Math.random() * 4}s;animation-delay:${-Math.random() * 7}s`;
-    confetti.append(piece);
-  }
-  for (let fire = 0; fire < 4; fire++) {
-    const burst = node("div", null, "firework");
-    burst.style.cssText = `left:${15 + fire * 23}%;top:${20 + (fire % 2) * 28}%;--delay:${fire * 0.8}s`;
-    for (let ray = 0; ray < 14; ray++) {
-      const spark = node("i");
-      const angle = (ray / 14) * Math.PI * 2;
-      spark.style.cssText = `--dx:${Math.cos(angle) * 70}px;--dy:${Math.sin(angle) * 70}px;background:${fire % 2 ? "#83ead1" : "#ffcf6a"}`;
-      burst.append(spark);
-    }
-    confetti.append(burst);
-  }
+  const fireworks = node("canvas", null, "fireworks-canvas");
+  fireworks.setAttribute("aria-hidden", "true");
   const opening = node("div", null, "chest-opening");
   opening.setAttribute("aria-hidden", "true");
   for (let i = 0; i < collected; i++) {
@@ -65,6 +210,7 @@ export function showFinale(container, audio, onReplay, collected) {
     async () => {
       activate.disabled = true;
       await audio.unlock();
+      if (container.hidden || !content.isConnected) return;
       audio.fanfare();
       if (c.localAudioUrl) {
         const local = node("audio");
@@ -118,13 +264,19 @@ export function showFinale(container, audio, onReplay, collected) {
   replay.addEventListener(
     "click",
     () => {
-      container.replaceChildren();
-      container.hidden = true;
+      closeFinale();
       onReplay();
     },
     { once: true },
   );
   content.append(replay);
-  container.append(confetti, opening, content);
+  container.append(fireworks, opening, content);
+  const stopFireworks = startFireworks(fireworks);
+  disposeFinale = () => {
+    stopFireworks();
+    for (const media of container.querySelectorAll("audio")) media.pause();
+    container.replaceChildren();
+    container.hidden = true;
+  };
   container.scrollTop = 0;
 }
