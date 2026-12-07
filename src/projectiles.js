@@ -90,7 +90,7 @@ export function updateBullets(w, dt) {
         hitBoss(
           w,
           b.reflected ? "reflected" : b.pierce ? "super" : "shot",
-          b.reflected ? 3 : b.pierce ? 2 : 1,
+          b.reflected ? 2 : 1,
         );
         b.hitIds?.add("guardian");
         if (!b.pierce) b.life = 0;

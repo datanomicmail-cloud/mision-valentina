@@ -31,8 +31,8 @@ export function createBoss(level) {
     shots: 0,
     targetX: 0,
     targetY: 0,
-    hp: 18,
-    maxHp: 18,
+    hp: 26,
+    maxHp: 26,
     phase: 1,
     armor: true,
     exposed: 0,
@@ -54,7 +54,7 @@ export function hitBoss(world, kind, damage = 1) {
   if (b.phase === 2 && kind === "pac") {
     // PAC rompe la coraza; si lo pilla embistiendo, además lo deja aturdido.
     b.armor = false;
-    b.exposed = 6;
+    b.exposed = 5;
     if (b.action === "dash") {
       b.action = "stunned";
       b.timer = STUN_TIME;
@@ -67,12 +67,12 @@ export function hitBoss(world, kind, damage = 1) {
     world.message("El núcleo está oculto. ¡Aria, BUSCA!");
     return;
   }
-  const hitDamage = legendary ? Math.max(2, damage) : damage;
+  const hitDamage = legendary ? 1 : damage;
   b.hp = Math.max(0, b.hp - hitDamage);
   if (world.progress.superTimer === 0)
     gainSuper(world, config.superGain.bossHit * hitDamage);
   b.flash = 0.15;
-  b.invulnerable = 0.22;
+  b.invulnerable = 0.35;
   world.shake = 0.15;
   impact(world, center(b), b.y + 30, "#ffce69", true);
   world.audio.sfx("hit");
