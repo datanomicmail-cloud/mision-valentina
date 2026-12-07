@@ -72,7 +72,7 @@ export function hitBoss(world, kind, damage = 1) {
   if (world.progress.superTimer === 0)
     gainSuper(world, config.superGain.bossHit * hitDamage);
   b.flash = 0.15;
-  b.invulnerable = 0.35;
+  b.invulnerable = legendary ? 0.85 : 0.35;
   world.shake = 0.15;
   impact(world, center(b), b.y + 30, "#ffce69", true);
   world.audio.sfx("hit");

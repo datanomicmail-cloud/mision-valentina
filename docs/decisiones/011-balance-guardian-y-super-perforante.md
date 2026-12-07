@@ -8,7 +8,7 @@
 
 ## 2. Decisión e invariantes
 - El Guardián queda en `26 HP` (fases por tercios) con `invulnerable = 0.35 s`, reflejo `AU PIED` de `2 HP`, `PAC` de `1 HP` (`exposed = 5 s`) y `BUSCA` de `7.5 s`; vencible con 0 % SÚPER y habilidades base.
-- En `hitBoss`, los impactos con ★ SÚPER activo (`kind === "super"` o `superTimer > 0`, vía plasma perforante o Aria Cometa) atraviesan escudo, coraza y núcleo oculto infligiendo `1 HP` por impacto (cada 0,35 s ≈ una fase por activación) sin recargar `superMeter`.
+- En `hitBoss`, los impactos con ★ SÚPER activo (`kind === "super"` o `superTimer > 0`, vía plasma perforante o Aria Cometa) atraviesan escudo, coraza y núcleo oculto infligiendo `1 HP` por impacto con `invulnerable = 0.85 s` (máx. ~10 HP / ~1 fase por activación de 10 s) sin recargar `superMeter`.
 - `config.superGain.bossHit = 7` (reflejo +14 %, golpe fase 2/3 +7 % solo con `superTimer === 0`).
 
 ## 3. Qué se descartó y por qué
