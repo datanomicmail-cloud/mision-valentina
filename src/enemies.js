@@ -63,16 +63,18 @@ export function updateEnemies(world, dt) {
       if (!water) throw new Error(`Anguila fuera del agua: ${e.id}`);
       e.phaseTime += dt;
       if (e.phase === "patrol") {
-        e.x = clamp(
+        const x = clamp(
           e.homeX + Math.sin(e.age * 1.3) * 65,
           water.x,
           water.x + water.w - e.w,
         );
-        e.y = clamp(
+        const y = clamp(
           e.homeY + Math.sin(e.age * 2.5) * 7,
           water.y + 10,
           water.y + water.h - e.h,
         );
+        e.vx = (x - e.x) * 5;
+        e.vy = (y - e.y) * 5;
         if (e.fire <= 0) {
           e.phase = "charge";
           e.phaseTime = 0;
@@ -85,6 +87,13 @@ export function updateEnemies(world, dt) {
         e.phase = "patrol";
         e.fire = 2.8;
       }
+      if (e.phase !== "patrol") {
+        e.vx = 0;
+        e.vy = 0;
+      }
+      moveBody(e, world, dt);
+      e.x = clamp(e.x, water.x, water.x + water.w - e.w);
+      e.y = clamp(e.y, water.y + 10, water.y + water.h - e.h);
     } else if (e.type === "toucan") {
       e.phaseTime += dt;
       if (e.phase === "patrol") {

@@ -66,18 +66,18 @@ export default {
     { id: "cabina-dj", x: 1880, y: 144, w: 90, h: 9, crumble: true },
     // Acto 2 · torre vertical: ascensores y rótulos frágiles hasta la azotea (y=70).
     { id: "callejon", x: 2240, y: 242, w: 420, h: 40 },
-    { id: "ascensor-a", x: 2330, y: 200, w: 76, h: 10, motion: { x: 0, y: 30, speed: 1.1, phase: 0 } },
+    { id: "ascensor-a", x: 2330, y: 168, w: 76, h: 10, motion: { x: 0, y: 30, speed: 1.1, phase: 0 } },
     { id: "fragil-a", x: 2430, y: 152, w: 70, h: 9, crumble: true },
     { id: "ascensor-b", x: 2515, y: 120, w: 76, h: 10, motion: { x: 0, y: 28, speed: 1, phase: 1.5 } },
     { id: "fragil-b", x: 2600, y: 86, w: 56, h: 9, crumble: true },
-    { id: "torre-neon", x: 2660, y: 70, w: 240, h: 200, solid: true },
+    { id: "torre-neon", x: 2660, y: 70, w: 240, h: 200 },
     // Bajada por cables luminosos hasta un callejón seguro.
     { id: "fragil-c", x: 3080, y: 150, w: 70, h: 9, crumble: true },
     { id: "pasarela-luz", x: 3330, y: 190, w: 200, h: 10 },
     { id: "callejon-b", x: 2900, y: 242, w: 650, h: 40 },
     { id: "avenida", x: 3550, y: 242, w: 250, h: 40 },
-    { id: "ascensor-d", x: 3700, y: 190, w: 76, h: 10, motion: { x: 0, y: 40, speed: 1, phase: 0 } },
-    { id: "muro-antena", x: 3800, y: 160, w: 40, h: 110, solid: true },
+    { id: "ascensor-d", x: 3700, y: 158, w: 76, h: 10, motion: { x: 0, y: 40, speed: 1, phase: 0 } },
+    { id: "muro-antena", x: 3800, y: 160, w: 40, h: 110 },
     { id: "avenida-b", x: 3840, y: 242, w: 260, h: 40 },
     // Acto 3 · pasarelas rápidas sobre el vacío y andenes con guardias blindados.
     { id: "rapida-1", x: 4200, y: 210, w: 90, h: 10, motion: { x: 80, y: 0, speed: 1.8, phase: 0 } },

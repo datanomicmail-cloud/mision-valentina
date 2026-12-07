@@ -14,6 +14,7 @@ const spriteNames = [
   "magic_box",
   "master_chest",
   "valentina_hang",
+  "valentina_hang_shoot",
   "aria_comet",
   "enemy_mortar",
   "enemy_aquatic",

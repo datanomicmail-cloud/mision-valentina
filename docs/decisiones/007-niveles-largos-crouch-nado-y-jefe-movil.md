@@ -1,6 +1,6 @@
 # D-007 — Mundos ×2, agacharse/joystick 2D, nado real, soltar barras, jefe móvil y SÚPER merecido
 
-- **Estado:** vigente
+- **Estado:** vigente (agua, cuatro caras y origen del plasma actualizados por D-008)
 - **Fecha:** 2026-12-07
 
 ## 1. Problema / medida real
@@ -8,9 +8,9 @@
 
 ## 2. Decisión e invariantes
 - Niveles en `src/levels/{verano,albufera,colombia,neon,escenario}.js`, reexportados por `levels.js` (`levels`, `createLevel`, `totalBoxes`). 6100–6300 px, 7 checkpoints, 31–34 enemigos (164), 6 cajas (30) y 536 estrellas; ≥165 px libres por checkpoint. Cada nivel declara `exitX`; el final declara `arena {x,y,w}` y `masterChest`.
-- Todo dentro de y=0..270, sin cámara vertical: la laguna profunda sube la superficie a y=150 (108 px de buceo) entre diques sólidos.
+- Todo dentro de y=0..270, sin cámara vertical: D-008 nivela la laguna a y=160 con fosa de 98 px, sin diques.
 - Entrada: `pointers: Map<pointerId, Set<acción>>`; el mismo `.move-pad` (70 px) da izquierda/derecha + `down` por sector angular (dy > 38 % semialto y > 0,78·|dx|) con histéresis; teclado ↓/S. Sin botones nuevos.
-- Precedencia única colgada > nado > suelo/aire. `setCrouch` es el único helper: h 34↔18 conservando pies, no se levanta con techo sólido y `aimY = y + 0,41·h` da origen del plasma y blanco enemigo.
+- Precedencia única colgada > nado > suelo/aire. `setCrouch` es el único helper: h 34↔18 conservando pies, no se levanta con techo sólido y `aimY = y + 0,41·h` da el blanco enemigo; D-008 centraliza plasma/destello en `muzzlePos`.
 - `p.dive` (ABAJO) lo lee el solver: bucear en el agua y no engancharse a barras. Única física acuática en `moveBody` (arrastre, flotación leve, vaivén); `entities` solo aplica la brazada (−300 en superficie, −170 en profundidad).
 - Barra: ↓ suelta en seco (vy 35, bloqueo 0,35 s), SALTAR impulsa (−0,92·salto, bloqueo 0,35 s) y rebasar un extremo deja caer (0,30 s). Sustituye el reenganche 0,25 s y el «sin botón ABAJO» de D-004.
 - Guardia blindado dispara un láser horizontal entre pies−31 y pies−25: se esquiva agachada o se refleja con AU PIED.

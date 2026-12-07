@@ -1,36 +1,62 @@
-# Validación real — v4-jugabilidad-pro · 2026-12-07
+# Validación real — fix-fisica-aria-y-audio · 2026-12-07
+
+## Corrección de los tres puntos del revisor
+- Arranque de esta revisión: `python -m http.server 4193 --bind 127.0.0.1`; Chrome real (`channel=chrome`, Playwright), escritorio 1280×720 y móvil táctil emulado 844×390 DPR 2, motor completo `Game.update` a 1/60 s.
+- Por tamaño: seis salidas agachada (izquierda/derecha bajo `macetas`, `flightcase`, `balcon-azul`); conserva h=18 al soltar ABAJO bajo el techo, avanza y recupera h=34 al salir. Cero solapamientos.
+- Teclado real y joystick por eventos táctiles de Chrome, a velocidad normal: x=270→≈311 con h=18 bajo macetas; al soltar ABAJO y seguir avanzando se levanta en x=341,5, con h=34.
+- Por tamaño: nueve ataques PAC/Frenzy/Cometa × bomber/drone/toucan de los niveles reales. Bajas por Aria entre 10–30 pasos, parábola sin impulso vertical continuo, aterrizaje posterior, cero reapariciones y cero solapamientos con plataformas activas; Valentina apunta en sentido contrario para aislar el ataque.
+- Por tamaño: 20 cruces de los cinco nenúfares (incluido el secreto revelado), ambas direcciones y empezando a 22 px o pegada al lateral. Con margen salta si hay arco; pegada bucea; cruza en 30–75 pasos sin penetraciones y vuelve a superficie.
+- Total: 70 casos con la aplicación real, más las dos comprobaciones de entrada; cero excepciones JS, console.error o HTTP ≥400. Sin mocks ni suites añadidas al repositorio; escenarios posicionados al inicio e invulnerabilidad para aislar los defectos, móvil emulado, sin afirmar partida humana continua ni dispositivo físico.
+- Evidencia fuera de Git en `%TEMP%/mision-tres-correcciones/`: `review.py`, `cases.js`, `review.json`, `input.py`, `input.json` y capturas `desktop/mobile-{crouch,air,lily}.png`; comprobaciones estáticas `node --check` y `git diff --check`.
 
 ## Arranque y evidencia
-- Stack estático completo: `python -m http.server 4190 --bind 127.0.0.1` → `http://127.0.0.1:4190`. Sin BD, backend, instalación ni build.
-- `node --check` en todos los módulos (incluido `src/levels/*.js`) sin errores.
-- Chromium real (canal Chrome) vía Playwright/CDP: escritorio 1280×720 y móvil táctil 844×390 DPR 2. Se usa el único `game` de `src/main.js` con pasos reales de 1/60 s acelerados.
-- Evidencia fuera de Git en `%TEMP%/mision-v4-jugabilidad/`: `validate.mjs` (geometría), `bot.js` + `run_routes.py` (recorridos), `mechanics.py` → `mechanics.json`, `persist.py` y capturas `shots/{desktop,mobile}-*`.
-- Cero excepciones JS, cero `console.error` y cero HTTP ≥400 (incluidos los 6 MP3 y los 3 sprites nuevos) en todos los scripts.
+- Stack estático completo, sin BD ni backend: `python -m http.server 4192 --bind 127.0.0.1` → `http://127.0.0.1:4192`.
+- `node --check` en todos los módulos ES, `git diff --check` y decodificación completa FFmpeg de los seis MP3 sin errores.
+- Chrome real (`channel=chrome`, Playwright), escritorio 1280×720 y móvil táctil emulado 844×390 DPR 2. Simulación real de `src/main.js`/`Game.update` a 1/60 s, acelerada; no se incorporan suites de tests ni mocks.
+- Evidencia reproducible fuera de Git en `%TEMP%/mision-fisica/`: `review.py`, `review.json`, `bot-observe.js`, `probe.py`, `probes.js`, `probes.json`, `boss.py`, `boss.json` y capturas `shots/`.
+- Cero excepciones JS, `console.error` y HTTP ≥400 en las tres comprobaciones de ambos tamaños.
 
-## Geometría de los mundos (`validate.mjs`)
-- Anchos 6100/6200/6200/6200/6300 px; 7 checkpoints por mundo (35), 33/34/33/33/31 enemigos (164), 6 cajas con 2 ocultas (30) y 536 estrellas con ID estable.
-- Hueco mínimo enemigo–checkpoint 173/173/183/183/169 px (≥165). Checkpoints y caminantes apoyados en superficie; anguilas dentro de su lámina; ningún enemigo dentro de sólidos ni de la Gran Arena (5500–6180).
-- Única excepción conocida: el mortero heredado de Neón x=1310 nace sobre un ascensor (apuntado en DEUDA).
+## Recorridos, checkpoints y cuevas
+- Ambos tamaños: Verano x≈6012, Albufera/Colombia/Neón x≈6112 → STAGE_CLEAR; Escenario x≈5382 → checkpoint previo a la arena. Los siete checkpoints de cada mundo avanzan por posición; cero muertes del piloto y cero caídas de Aria en estos recorridos.
+- El piloto mantiene dirección/disparo, decide saltos por geometría local, espera el encuentro de plataformas rápidas y sube por los apoyos reales de la torre de Neón. Usa invulnerabilidad para aislar transitabilidad; no altera posiciones durante el recorrido.
+- Cero fotogramas de solapamiento con plataformas activas tanto de Valentina como de Aria durante los cinco recorridos.
+- Continuar/guardar/reaparecer: los 35 checkpoints conservan su índice, posición y carga 17,5; ningún spawn dentro de una plataforma activa.
+- Entrada por bloque roto, paseo bajo el techo y salida por resorte comprobados en sótano de Verano, Cocora, doble cámara colombiana y cámara del backstage; cero reintentos y regreso al exterior en ambos tamaños.
+- Los cuatro pozos quedan abiertos sobre sus resortes; camino de Palmas prolongado para recibir el salto, foco del backstage apartado y ascensor de su entrada eliminado. Ascensores A/D de Neón mantienen espacio inferior para estar de pie.
+- Se conservan 30 cajas y 536 estrellas con sus IDs; seis cajas de Albufera siguen siendo `stage-2-box-1..6`.
 
-## Recorridos (bot con → + DISPARAR, saltos por visión local, invulnerable para aislar transitabilidad)
-- Ambos tamaños: niveles 1–4 hasta STAGE_CLEAR (x≈6012/6111/6112/6111) y nivel 5 hasta la arena (x≈5380); todos los checkpoints por posición, 0 caídas.
-- Ejercita cables de Verano (≈270 pasos colgada), lianas encadenadas de Colombia, la torre de Neón (ascensores/rótulos hasta y=70) y cables de bajada.
+## Colisiones universales y transporte
+- 584 aproximaciones a caras libres de plataformas reales por tamaño, con el solver del juego y las superficies activas de los cinco mundos: cero penetraciones finales. Se incluyen laterales, suelo y techo; se omiten aproximaciones que ya empiezan dentro de otra superficie.
+- Las 18 plataformas móviles/barcas se ejercitan 240 pasos cada una: cero penetraciones. El transporte conserva dx/dy mientras hay apoyo libre; los contactos con superficies vecinas permiten desembarcar o desplazan hacia espacio libre.
+- Bajo el banco real de Verano, Valentina conserva h=18 al soltar ABAJO y vuelve a h=34 al salir; ya no depende de un flag solid.
+- Plasma real contra `macetas` (antes atravesable): nace un proyectil y desaparece al tocar su lateral.
+- Desplazamiento colgada contra el rótulo real de Neón: x se detiene en 698 (=715−17), continúa en la barra y no penetra el rótulo.
 
-## Mecánicas (`mechanics.py`, ambos tamaños)
-- Teclado ↓ y S activan/sueltan `down`. Joystick táctil por CDP: derecha sola; diagonal suave sin agacharse; abajo claro → `right+down`; abajo-derecha conserva ambas; histéresis suelta `down` al volver; knob topado a 30/11 px; soltar deja el Map vacío (`mobile-joystick-down.png`).
-- Agacharse: ante el guardia láser real de Verano (x=1650) de pie pierde corazones; agachada conserva 4/4 con h=18 y mismos pies; al soltar vuelve a h=34. Bajo un techo sólido no se levanta; fuera sí. Disparo agachada nace 9 px más bajo (`*-crouch-shoot.png`).
-- Barras: se engancha saltando; ↓ suelta en seco (vy 47, bloqueo 0,35 s) y con ↓ mantenido no se reengancha; SALTAR suelta con vy −231 y vx 100 (0,35 s); rebasar el extremo deja caer (0,30 s) (`*-hang.png`).
-- Laguna profunda: flota en la superficie (±1 px), bucea hasta el fondo (108 px), recoge la caja sumergida `stage-2-box-4` y estrellas del fondo; brazada −165 con burbujas y vuelve a flotar. Aria nada con `aria_swim`; salir al muelle desde el agua funciona (`*-dive.png`).
-- SÚPER: estrella 1,5 → baja 5,5 → caja 11,5; HUD «★ SÚPER 11%».
-- Guardián desde el último checkpoint, 0 % SÚPER y 0 cajas, daño normal: fases 1→2→3, acciones move/leap/dash, x 5504–6066 dentro de la arena; vencido en ~1740 pasos (≈29 s) con 2 corazones y 0 reintentos; piloto agachado ante 34 rayos (`*-boss-end.png`).
-- Victoria → Caja Maestra → FINALE: guardado v4 borrado, música de escenario detenida, `senor-herrero.mp3` sonando sola (sin iframe), botón «PAUSAR…» pausa y vuelve a reanudar; enlace a YouTube presente.
+## Aria y Albufera
+- Una zona de agua `{x:280,y:160,w:5620,h:100}`, orillas a 152, fondo somero a 216 y fosa a 258, con escalones continuos. Muelles, barcas, nenúfares, siete checkpoints y seis cajas recolocados.
+- Nado en hueco real entre plataformas: Valentina y Aria flotan, Aria mantiene cabeza/orejas fuera del agua con cabeceo, espuma de patas y estela (`*-swim.png`). Buceo de Valentina hasta y=224 (pies a 258), Aria acompaña hasta y≈206 y ambas resurgen.
+- Once anguilas activas durante 900 pasos: cero solapamientos con el lecho/rocas/muelles.
+- Valentina suspendida sobre el hueco de Verano: Aria espera apoyada en el borde (x≈2585, y=184) durante 360 pasos, sin caer ni aparecer junto a ella.
+- Recuperación iniciada completamente fuera de cámara: entrada por el borde con vy negativa, ápice, descenso y aterrizaje sobre tejado en y=174; nueve muestras de trayectoria en `review.json`.
+- AU PIED frente al muro de Neón: máximo desplazamiento lateral de Aria 2,75 px/paso, cero penetraciones; la orden no sobrescribe su posición sobre Valentina.
+- Reflejos/ondas recortados al rectángulo de agua con clip; plataformas sumergidas dibujadas sobre el relleno, barcas sin pilotes.
 
-## Audio y guardado (`persist.py`)
-- START reproduce `los-perros-inst.mp3` (volumen 0,6); pausa la detiene y reanudar la recupera; mute la pausa. Nivel 5 → arena: la misma grabación `olivos-inst.mp3` continúa (mismo elemento) al pasar a la pista `boss`.
-- Continuar/guardar/respawn en los 35 checkpoints: stage/checkpoint/carga 17,5 conservados, posición correcta y ningún enemigo a <160 px. Solo existe la clave `mision-valentina-save-v4`; un checkpoint 7 inexistente se rechaza.
+## Disparo colgada y final
+- Sprite suministrado 427×618 RGBA copiado byte a byte; altura lógica 38. Capturas `*-hang-shoot-1.png` y `*-hang-shoot--1.png` muestran una mano en la barra y la otra apuntando.
+- Pose mantenida 0,35 s. Cañón/destello en centro+12*facing, y+7; bala observada un paso después a x=cañón+340*facing/60 e idéntica y=151 en ambas orientaciones.
+- Guardián con daño normal, cero cajas y cero SÚPER: fases 1→2→3, move/leap/dash, vencido en 1968 pasos (~32,8 s), tres corazones y cero reintentos, en ambos tamaños. Su x queda entre 5505 y 6060, dentro de la arena.
+- Salida de arena → Caja Maestra → FINALE: guardado borrado, música de escenario retirada y Señor Herrero sonando sola; botón pausa/reanuda, sin iframe ni pista duplicada (`*-boss-end.png`, `*-finale.png`).
+
+## Audio
+- Los seis archivos coinciden byte a byte con `scratch/audio-out-192k/`: FFprobe confirma 192000 bit/s, estéreo 44100 Hz; decodificación completa sin errores. Señor Herrero dura 65,697 s y no presenta silencio ≥0,1 s a −45 dB en sus primeros ocho segundos.
+- Los cinco instrumentales y Señor Herrero cargan, avanzan y reinician su bucle en Chrome; preload auto en las pistas del juego. Pausa/reanudación OK y escenario→jefe conserva el mismo elemento.
+- Disparo/PAC/chapoteo mezclados durante reproducción real: bus lowpass 2800 Hz y compresor ratio 3 activos. Ganancia del tono arranca en 0,0001, sube en 5 ms y decae antes de parar.
+- Cero eventos waiting durante los tramos normales medidos; el salto deliberado al final del archivo genera los eventos de seek esperables y el bucle vuelve a reproducir.
 
 ## Recorrido del revisor y límites
-1. Arranca en 4190; START. Mantén ↓ (o joystick abajo) frente al primer guardia (x≈1650): el láser pasa por encima.
-2. En los cables de Verano prueba ↓ (caída en seco) y SALTAR (impulso). En La Albufera bucea con ↓ bajo los puentes hasta la caja sumergida.
-3. Atraviesa Colombia (lianas, doble cámara, puente frágil) y Neón (torre); en el nivel 5 vence al Guardián sin SÚPER y abre la Caja Maestra: la canción suena sola.
-- No se afirma una partida humana continua ni equilibrio medido: recorridos acelerados e invulnerables; la batalla sí conserva daño normal. Móvil emulado en Chromium; Safari/iOS y dispositivos físicos fuera de esta sesión. Sin push, PR ni despliegue desde este worktree.
+1. START en 4192; saltar sobre plataformas, probar sus caras inferiores/laterales, agacharse bajo el banco y desplazarse colgada contra el rótulo del hotel de Neón.
+2. Abrir trampillas/bloques y recorrer los cuatro subterráneos hasta sus resortes; en Cocora usar el impulso adicional para alcanzar el camino de Palmas.
+3. En Albufera nadar entre muelles, bucear hasta la caja profunda y observar Aria/anguilas; en barras de Verano disparar a ambos lados y dejar a Aria esperando el borde.
+4. Recorrer Neón usando ascensores y esperando el encuentro de las plataformas rápidas; llegar a la arena y vencer al Guardián con las órdenes de Aria.
+- Recorridos automatizados acelerados y móviles emulados; no se afirma una partida humana continua, prueba de Safari/iOS, dispositivos/altavoces físicos ni evaluación auditiva perceptual. La batalla conserva daño normal; el recorrido usa invulnerabilidad.
+- Sin push, PR ni despliegue desde este worktree; revisión e integración corresponden al coordinador.

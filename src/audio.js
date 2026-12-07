@@ -99,7 +99,19 @@ export class Audio {
         this.ctx = new Context();
         this.master = this.ctx.createGain();
         this.master.gain.value = this.muted ? 0 : 0.18;
-        this.master.connect(this.ctx.destination);
+        this.lowpass = this.ctx.createBiquadFilter();
+        this.lowpass.type = "lowpass";
+        this.lowpass.frequency.value = 2800;
+        this.lowpass.Q.value = 0.5;
+        this.compressor = this.ctx.createDynamicsCompressor();
+        this.compressor.threshold.value = -18;
+        this.compressor.knee.value = 18;
+        this.compressor.ratio.value = 3;
+        this.compressor.attack.value = 0.006;
+        this.compressor.release.value = 0.18;
+        this.master.connect(this.lowpass);
+        this.lowpass.connect(this.compressor);
+        this.compressor.connect(this.ctx.destination);
       }
       if (this.ctx.state === "suspended" && !this.paused)
         await this.ctx.resume();
@@ -158,7 +170,7 @@ export class Audio {
     this.next = this.ctx ? this.ctx.currentTime + 0.1 : 0;
     if (url) {
       const media = new window.Audio();
-      media.preload = "none";
+      media.preload = "auto";
       media.loop = true;
       media.volume = 0.6;
       media.dataset.url = url;
@@ -207,8 +219,9 @@ export class Audio {
       Math.max(20, endFreq),
       start + duration,
     );
-    gain.gain.setValueAtTime(volume, start);
-    gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.linearRampToValueAtTime(volume, start + 0.005);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
     osc.connect(gain);
     gain.connect(this.master);
     osc.start(start);

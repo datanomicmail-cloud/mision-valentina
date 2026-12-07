@@ -1,5 +1,13 @@
 # Progreso Reciente — mision-valentina (máx. 120 líneas · más reciente arriba)
 
+- 2026-12-07 · fix-fisica-aria-y-audio (revisión) · Valentina camina agachada al 45 % y se levanta al salir; PAC/Frenzy/Cometa saltan hacia voladores con aterrizaje seguro; Aria supera nenúfares saltando o buceando.
+  Retirados la velocidad cero agachada, el bloqueo de salida del agua ligado solo a Valentina y la inicialización duplicada de saltos; todo movimiento conserva `moveBody`, sin impulso vertical continuo.
+  Chrome escritorio/táctil: 70 casos reales sin penetraciones ni errores, más teclado/joystick; detalles y evidencia en VALIDACION, D-008.
+
+- 2026-12-07 · fix-fisica-aria-y-audio · Solver universal de cuatro caras, pozos de cuevas abiertos y Albufera nivelada; Aria navega/salta/nada físicamente, disparo colgada HD con cañón único y seis MP3 lineales 192 kbps con SFX suaves.
+  Retirados `solid`, las tres láminas/diques, teletransportes visibles/persecución vertical de Aria, el ascensor que tapaba el backstage y los orígenes duplicados de disparo; IA de Aria separada de Valentina por dominio.
+  Chrome escritorio/táctil: cinco mundos/checkpoints, cuatro salidas subterráneas, plataformas móviles, agua, pose/cañón, jefe y seis pistas; evidencia y límites en VALIDACION, D-008.
+
 - 2026-12-07 · fix-bucles-y-dedicatoria · Sustituidos los cinco MP3 instrumentales por los archivos de audio-out-seamless para retirar silencios de los bucles; título final con ❤️, sin cambiar otros textos ni Señor Herrero.
   Reutilizados el reproductor y el bucle existentes, sin añadir código ni caminos alternativos; retiradas las cinco grabaciones anteriores.
   Chrome 1280×720 y móvil 844×390 DPR2 en puerto 4191: seis MP3 200 OK/decodificados, cinco bucles reiniciados y título con corazón visible, sin errores; node --check OK. Evidencia: %TEMP%/mision-fix-bucles-y-dedicatoria/.

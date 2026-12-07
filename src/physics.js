@@ -8,6 +8,10 @@ export const distance = (a, b) =>
 export const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
 // Altura del arma de Valentina según su pose (de pie o agachada): origen del plasma y blanco enemigo.
 export const aimY = (body) => body.y + body.h * 0.41;
+export const muzzlePos = (p) => ({
+  x: center(p) + p.facing * 12,
+  y: p.hanging ? p.y + 7 : aimY(p),
+});
 export const activePlatform = (p) =>
   !p.broken && !p.collapsed && (!p.hidden || p.revealed);
 export const waterAt = (body, world) =>
@@ -15,26 +19,16 @@ export const waterAt = (body, world) =>
     (z) => overlap(body, z) && body.y + body.h > z.y + 4,
   );
 
-// Humanos, perro y enemigos comparten transporte, sólidos por ejes y superficies de una dirección.
+// Un solver de cuatro caras: subpasos y contactos relativos al movimiento de cada superficie.
 export function moveBody(body, world, dt) {
   const surfaces = world.platforms.filter(activePlatform);
-  const support = surfaces.find((p) => p.id === body.platformId);
-  const previousX = body.x,
-    previousY = body.y;
-  body.x = clamp(
-    body.x + body.vx * dt + (support?.dx || 0),
-    0,
-    world.level.width - body.w,
-  );
-  for (const p of surfaces) {
-    if (!p.solid || !overlap(body, p)) continue;
-    if (previousX + body.w <= p.x + 1) body.x = p.x - body.w;
-    else if (previousX >= p.x + p.w - 1) body.x = p.x + p.w;
-    body.vx = 0;
-  }
+  const support = body.grounded && body.vy >= 0
+    ? surfaces.find((p) => p.id === body.platformId) : null;
+  const previousY = body.y;
   const water = waterAt(body, world);
   body.swimming = Boolean(water);
-  if (water) {
+  if (body.hanging) body.vy = 0;
+  else if (water) {
     // Única física acuática: arrastre suave y flotación leve hacia la superficie con
     // un vaivén; con `dive` (ABAJO mantenido) se desciende hasta el fondo sumergido.
     const depth = body.y + body.h * 0.45 - water.y,
@@ -45,39 +39,80 @@ export function moveBody(body, world, dt) {
     body.vy = clamp(body.vy + (target - body.vy) * drag, -320, 110);
     body.vx -= body.vx * Math.min(1, 1.1 * dt);
   } else body.vy += config.physics.gravity * dt;
-  body.y += body.vy * dt + (support?.dy || 0);
-  body.grounded = false;
-  body.platformId = null;
-  for (const p of surfaces) {
-    if (body.x + body.w <= p.x || body.x >= p.x + p.w) continue;
-    if (
-      body.vy >= 0 &&
-      previousY + body.h <= p.y + Math.max(4, p.dy || 0) &&
-      body.y + body.h >= p.y
-    ) {
-      body.y = p.y - body.h;
-      body.vy = 0;
-      body.grounded = true;
-      body.platformId = p.id;
-      if (body.canHang && p.bounce) {
-        body.vy = -390;
-        body.grounded = false;
-        body.platformId = null;
-        body.jumps = 0;
-        p.compress = 0.25;
-        world.audio.sfx("bounce");
+  const steps = Math.max(1, Math.ceil(Math.max(
+    Math.abs(body.vx * dt) + Math.abs(support?.dx || 0),
+    Math.abs(body.vy * dt) + Math.abs(support?.dy || 0),
+    ...surfaces.map((p) => Math.abs(p.dx || 0) + Math.abs(p.dy || 0)),
+  ) / 4));
+  for (let step = 1; step <= steps; step++) {
+    const oldX = body.x, oldY = body.y;
+    body.x += (body.vx * dt + (support?.dx || 0)) / steps;
+    for (const p of surfaces) {
+      const px = p.x - (p.dx || 0) * (1 - step / steps),
+        py = p.y - (p.dy || 0) * (1 - (step - 1) / steps),
+        oldPX = px - (p.dx || 0) / steps;
+      if (oldY + body.h <= py + 0.001 || oldY >= py + p.h - 0.001) continue;
+      if (oldX + body.w <= oldPX + 0.001 && body.x + body.w >= px) {
+        body.x = px - body.w;
+        body.vx = Math.min(0, body.vx);
+      } else if (oldX >= oldPX + p.w - 0.001 && body.x <= px + p.w) {
+        body.x = px + p.w;
+        body.vx = Math.max(0, body.vx);
       }
-      if (body.canHang && p.crumble && !p.shake) p.shake = 0.75;
-    } else if (
-      p.solid &&
-      body.vy < 0 &&
-      previousY >= p.y + p.h - 1 &&
-      overlap(body, p)
-    ) {
-      body.y = p.y + p.h;
-      body.vy = 0;
+    }
+    body.x = clamp(body.x, 0, world.level.width - body.w);
+    body.y += (body.vy * dt + (support?.dy || 0)) / steps;
+    body.grounded = false;
+    body.platformId = null;
+    for (const p of surfaces) {
+      const px = p.x - (p.dx || 0) * (1 - step / steps),
+        py = p.y - (p.dy || 0) * (1 - step / steps),
+        oldPY = py - (p.dy || 0) / steps;
+      if (body.x + body.w <= px + 0.001 || body.x >= px + p.w - 0.001) continue;
+      if (oldY + body.h <= oldPY + 0.001 && body.y + body.h >= py) {
+        body.y = py - body.h;
+        body.vy = 0;
+        body.grounded = true;
+        body.platformId = p.id;
+      } else if (oldY >= oldPY + p.h - 0.001 && body.y <= py + p.h) {
+        body.y = py + p.h;
+        body.vy = Math.max(0, body.vy);
+      }
     }
   }
+  // Un ascensor puede cerrar el espacio entre suelo y techo en el mismo paso.
+  // Resuelve ambos contactos juntos hacia el hueco libre más próximo, nunca dentro del otro sólido.
+  if (surfaces.some((p) => overlap(body, p))) {
+    const contacts = surfaces.filter((p) => overlap({ x: body.x - 0.001, y: body.y - 0.001, w: body.w + 0.002, h: body.h + 0.002 }, p));
+    const xs = [body.x, ...contacts.flatMap((p) => [p.x - body.w, p.x + p.w])],
+      ys = [body.y, ...contacts.flatMap((p) => [p.y - body.h, p.y + p.h])];
+    let free = null;
+    for (const x of xs) for (const y of ys) {
+      if (x < 0 || x + body.w > world.level.width || (y > body.y && y + body.h > config.height)) continue;
+      const position = { x, y, w: body.w, h: body.h },
+        distance = Math.hypot(x - body.x, y - body.y);
+      if ((!free || distance < free.distance) && !surfaces.some((p) => overlap(position, p)))
+        free = { x, y, distance };
+    }
+    if (free) {
+      if (free.x !== body.x) body.vx = 0;
+      if (free.y !== body.y) body.vy = 0;
+      body.x = free.x; body.y = free.y;
+      const floor = surfaces.find((p) => body.x + body.w > p.x && body.x < p.x + p.w && Math.abs(body.y + body.h - p.y) < 0.001);
+      body.grounded = Boolean(floor);
+      body.platformId = floor?.id || null;
+    }
+  }
+  const landed = surfaces.find((p) => p.id === body.platformId);
+  if (body.canHang && landed?.bounce) {
+    body.vy = -390;
+    body.grounded = false;
+    body.platformId = null;
+    body.jumps = 0;
+    landed.compress = 0.25;
+    world.audio.sfx("bounce");
+  }
+  if (body.canHang && landed?.crumble && !landed.shake) landed.shake = 0.75;
   // Agarre automático salvo con ABAJO mantenido (`dive`) o durante el bloqueo de reenganche.
   if (
     body.canHang &&
