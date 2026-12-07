@@ -1,5 +1,9 @@
 # Progreso Reciente — mision-valentina (máx. 120 líneas · más reciente arriba)
 
+- 2026-12-07 · fix-bucles-y-dedicatoria · Sustituidos los cinco MP3 instrumentales por los archivos de audio-out-seamless para retirar silencios de los bucles; título final con ❤️, sin cambiar otros textos ni Señor Herrero.
+  Reutilizados el reproductor y el bucle existentes, sin añadir código ni caminos alternativos; retiradas las cinco grabaciones anteriores.
+  Chrome 1280×720 y móvil 844×390 DPR2 en puerto 4191: seis MP3 200 OK/decodificados, cinco bucles reiniciados y título con corazón visible, sin errores; node --check OK. Evidencia: %TEMP%/mision-fix-bucles-y-dedicatoria/.
+
 - 2026-12-07 · v4-jugabilidad-pro · Cinco mundos ×2 (6100–6300 px, 7 checkpoints, 164 enemigos) en `src/levels/*.js`; joystick 2D con ABAJO (agacharse/bucear/soltar barra), nado en el solver, guardia láser, Guardián móvil de 4 acciones, SÚPER 1,5/4/6 y 6 MP3 reales con canción final automática.
   Retirados `exitX = width − 90`, hardcodes 3030/2780/242/3130 del jefe/meta, el clamp de barra, el resorte acuático, `Map<pointerId, action>`, los +5/+12 dispersos y la clave save-v3.
   Chromium 1280×720 y táctil 844×390 DPR2: recorridos completos, crouch esquiva láser, buceo 108 px con caja sumergida, jefe vencido sin SÚPER; D-007 y evidencia en VALIDACION.
