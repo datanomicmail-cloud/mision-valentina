@@ -29,6 +29,18 @@ const resetClock = () => {
   last = 0;
   accumulator = 0;
 };
+async function tryFullscreen() {
+  // Ambas capacidades son opcionales: Safari/iOS puede rechazarlas o no ofrecerlas.
+  try {
+    const root = document.documentElement;
+    if (!document.fullscreenElement && !document.webkitFullscreenElement)
+      await (root.requestFullscreen?.() ?? root.webkitRequestFullscreen?.());
+  } catch { /* La partida sigue en el viewport disponible. */ }
+  try {
+    await screen.orientation?.lock?.("landscape");
+  } catch { /* La orientación manual sigue disponible. */ }
+  window.scrollTo(0, 1);
+}
 const input = new Input(
   $("controls"),
   () => audio.unlock(),
@@ -47,7 +59,6 @@ function onEvent(type, value) {
   if (type === "pause") {
     $("screen").classList.toggle("paused", value);
     $("pause-panel").hidden = !value;
-    $("controls").hidden = value;
     $("pause").textContent = "Ⅱ";
     $("pause").setAttribute("aria-label", value ? "Continuar" : "Pausar");
     resetClock();
@@ -63,6 +74,8 @@ function onEvent(type, value) {
     $("title").hidden = value !== "TITLE";
     $("hud").hidden = !playing;
     $("controls").hidden = !playing;
+    // El dock aparece/desaparece bajo el canvas: re-medir antes del próximo dibujo.
+    renderer.resize();
     $("transition").hidden = value !== "STAGE_CLEAR";
     $("pause-panel").hidden = true;
     $("pause").textContent = "Ⅱ";
@@ -108,6 +121,7 @@ const updateMute = () => {
   );
 };
 $("start").addEventListener("click", () => {
+  void tryFullscreen();
   audio.unlock();
   const save = loadSave();
   if (save) game.continueFromSave(save);
@@ -116,6 +130,7 @@ $("start").addEventListener("click", () => {
   resetClock();
 });
 $("new-game").addEventListener("click", (event) => {
+  void tryFullscreen();
   event.currentTarget.blur();
   audio.unlock();
   game.start();
@@ -138,14 +153,20 @@ $("pause").addEventListener("click", () => {
   $("pause").blur();
 });
 $("resume").addEventListener("click", () => {
+  void tryFullscreen();
   audio.unlock();
   game.togglePause(false);
   $("resume").blur();
 });
 $("next-stage").addEventListener("click", () => {
+  void tryFullscreen();
   audio.unlock();
   game.nextStage();
   $("next-stage").blur();
+});
+$("fullscreen").addEventListener("click", (event) => {
+  event.currentTarget.blur();
+  void tryFullscreen();
 });
 $("mute").addEventListener("click", () => {
   audio.unlock();
@@ -167,6 +188,7 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 function orientation() {
+  renderer.resize();
   const portrait =
     matchMedia("(orientation: portrait)").matches &&
     matchMedia("(pointer: coarse)").matches;
@@ -178,6 +200,7 @@ function orientation() {
   resetClock();
 }
 $("portrait-continue").addEventListener("click", () => {
+  void tryFullscreen();
   portraitAccepted = true;
   $("orientation").hidden = true;
   audio.unlock();
@@ -222,12 +245,12 @@ function hud(now) {
   $("super-button").classList.toggle("ready", ready);
   $("super-button").classList.toggle("legendary", progress.superTimer > 0);
   $("super-button").setAttribute("aria-disabled", String(!ready));
-  $("super-button").querySelector("small").textContent =
+  $("super-status").textContent =
     progress.superTimer > 0
       ? `${Math.ceil(progress.superTimer)}s LEYENDA`
       : ready
-        ? "¡ACTIVAR! U / ⇧"
-        : `${progress.superMeter}% · U / ⇧`;
+        ? "¡ACTIVAR!"
+        : `${progress.superMeter}%`;
   const active = Object.entries(p.powers).filter(([, time]) => time > 0),
     names = { triple: "TRIPLE", turbo: "TURBO", frenzy: "ARIA FRENZY" };
   $("power-bars").replaceChildren(

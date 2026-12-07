@@ -39,7 +39,7 @@ export class Game {
     return this.progress.collected;
   }
   loadStage(index) {
-    const { platforms, boxes, enemies, gates, tutorials, ...level } =
+    const { platforms, boxes, enemies, tutorials, ...level } =
         createLevel(index),
       player = createPlayer(level.spawn);
     this.world = {
@@ -51,7 +51,6 @@ export class Game {
       enemies: enemies.map((e, i) =>
         createEnemy(e.type, e.x, e.y, `stage-${index}-enemy-${i}`),
       ),
-      gates,
       tutorials,
       boss: level.isFinalStage ? createBoss() : null,
       bossStarted: false,
@@ -103,7 +102,6 @@ export class Game {
     this.audio.legendary = false;
     const w = this.world,
       spawn = w.level.checkpoints[save.checkpoint];
-    for (const gate of w.gates) if (gate.x < spawn.x) gate.cleared = true;
     w.player = createPlayer(spawn);
     w.aria = createAria(w.player);
     w.enemies = clearOfSpawn(w.enemies, w.player);
@@ -177,7 +175,6 @@ export class Game {
       player,
       aria: createAria(player),
       enemies: w.enemies,
-      gates: w.gates,
       platforms: w.platforms,
       boxes: w.boxes,
       boss: w.boss,
@@ -247,7 +244,6 @@ export class Game {
     updatePlayer(w, this.input, dt);
     updateAria(w, this.input, dt);
     updateEnemies(w, dt);
-    this.updateGates(dt);
     updateBoss(w, dt);
     updateBullets(w, dt);
     updateCollectibles(w);
@@ -258,12 +254,7 @@ export class Game {
       return;
     }
     for (let i = w.checkpoint + 1; i < w.level.checkpoints.length; i++)
-      if (
-        p.x >= w.level.checkpoints[i].x &&
-        w.gates
-          .filter((g) => g.x < w.level.checkpoints[i].x)
-          .every((g) => g.cleared)
-      )
+      if (p.x >= w.level.checkpoints[i].x)
         this.captureCheckpoint(i);
     for (const hint of w.tutorials)
       if (!hint.seen && p.x >= hint.x) {
@@ -288,7 +279,7 @@ export class Game {
       this.audio.setTrack(null);
       this.onEvent("state", this.state);
     }
-    if (p.x > w.level.exitX && w.gates.every((g) => g.cleared)) {
+    if (p.x > w.level.exitX) {
       if (!w.level.isFinalStage) {
         this.state = "STAGE_CLEAR";
         this.input.enabled = false;
@@ -303,90 +294,5 @@ export class Game {
         this.onEvent("state", this.state);
       }
     }
-  }
-  updateGates(dt) {
-    const w = this.world,
-      p = w.player;
-    for (const gate of w.gates) {
-      if (gate.cleared) continue;
-      if (p.x > gate.x - 235 && !gate.active) {
-        gate.active = true;
-        gate.wait = 0.3;
-        w.message("Zona de guardianes · PAC rompe escudos. ¡A por ellos!");
-      }
-      p.x = Math.min(p.x, gate.x - p.w - 3);
-      if (!gate.active) break;
-      for (const pending of gate.pending) {
-        pending.timer -= dt;
-        if (pending.timer > 0) continue;
-        const distance = Math.abs(pending.x + pending.w / 2 - center(p));
-        if (distance < 180) {
-          const entry = this.gateEntry(gate, pending.type);
-          Object.assign(pending, entry, { timer: 0.65 });
-          continue;
-        }
-        const enemy = createEnemy(
-          pending.type,
-          pending.x,
-          pending.y,
-          pending.id,
-        );
-        enemy.gateId = gate.id;
-        enemy.active = true;
-        w.enemies.push(enemy);
-        pending.spawned = true;
-        burst(w, enemy.x, enemy.y, "#9b8cb1", 5);
-      }
-      gate.pending = gate.pending.filter((entry) => !entry.spawned);
-      const alive = w.enemies.some((e) => !e.dead && e.gateId === gate.id);
-      if (!alive && !gate.pending.length) {
-        gate.wait -= dt;
-        if (gate.wait <= 0) {
-          if (gate.wave >= gate.waves) {
-            gate.cleared = true;
-            burst(w, gate.x, 150, "#83ead1", 25);
-            w.audio.sfx("checkpoint");
-            w.message("¡Paso despejado! El equipo no se detiene.");
-            continue;
-          }
-          gate.wave++;
-          gate.wait = 1.2;
-          const types = w.level.waveTypes.slice(
-            gate.wave % 2,
-            (gate.wave % 2) + 3,
-          );
-          types.forEach((type, i) => {
-            gate.pending.push({
-              id: `${gate.id}-wave-${gate.wave}-enemy-${i}`,
-              type,
-              ...this.gateEntry(gate, type),
-              timer: 0.65,
-            });
-          });
-        }
-      }
-      break;
-    }
-  }
-  gateEntry(gate, type) {
-    // La entrada segura (≥180 px) más cercana a Valentina: el refuerzo entra pronto en cámara.
-    const medium =
-      type === "eel"
-        ? "water"
-        : ["drone", "bomber", "toucan"].includes(type)
-          ? "air"
-          : "ground";
-    const w = medium === "air" ? 31 : type === "eel" ? 34 : 25,
-      player = center(this.world.player);
-    const entries = gate.entries[medium]
-      .map((entry) => ({ ...entry, w }))
-      .sort(
-        (a, b) =>
-          Math.abs(a.x + w / 2 - player) - Math.abs(b.x + w / 2 - player),
-      );
-    return (
-      entries.find((entry) => Math.abs(entry.x + w / 2 - player) >= 180) ??
-      entries.at(-1)
-    );
   }
 }

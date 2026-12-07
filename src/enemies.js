@@ -1,4 +1,5 @@
 import { activePlatform, center, clamp, moveBody } from "./physics.js";
+import { config } from "./config.js";
 import { burst } from "./effects.js";
 import { contactEnemy } from "./combat.js";
 
@@ -35,23 +36,13 @@ export function updateEnemies(world, dt) {
   for (const e of world.enemies) {
     if (
       e.dead ||
-      (!e.active && (e.x + e.w < world.camera - 60 || e.x > world.camera + 520))
+      (!e.active && (e.x + e.w < world.camera - 60 || e.x > world.camera + config.width + 40))
     )
       continue;
     e.active = true;
     e.stun = Math.max(0, e.stun - dt);
     e.flash = Math.max(0, e.flash - dt);
     if (e.stun > 0) continue;
-    if (e.gateId) {
-      // Los refuerzos marchan hacia la posición de combate; nunca quedan atados a su entrada.
-      const gate = world.gates.find((g) => g.id === e.gateId);
-      const target = clamp(
-        center(p) - e.w / 2,
-        gate.x - 360,
-        gate.x - 40 - e.w,
-      );
-      e.homeX += clamp(target - e.homeX, -60 * dt, 60 * dt);
-    }
     const facing = center(p) > center(e) ? 1 : -1;
     if (e.type === "shield" && facing !== e.facing) {
       e.turn -= dt;
@@ -165,10 +156,9 @@ export function updateEnemies(world, dt) {
           }
         }
       }
-      // Solo las patrullas se detienen en los bordes; los refuerzos bajan hacia la arena.
+      // Las patrullas conservan su superficie y dejan libre el recorrido.
       const foot = e.x + (e.vx > 0 ? e.w + 5 : -5);
       if (
-        !e.gateId &&
         e.grounded &&
         !world.platforms.some(
           (s) =>

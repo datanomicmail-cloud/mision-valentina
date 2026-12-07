@@ -134,17 +134,43 @@ export function updatePlayer(world, input, dt) {
   if ((input.down("shoot") || legendary) && p.shoot === 0) {
     p.shoot = legendary ? 0.13 : 0.17;
     world.audio.sfx("shoot");
-    burst(world, center(p) + p.facing * 15, p.y + 14, "#fff3b1", 4);
-    for (const angle of legendary || p.powers.triple > 0
+    const x = center(p) + p.facing * 12,
+      y = p.y + 14,
+      speed = legendary ? 410 : 340,
+      width = legendary ? 23 : 15,
+      height = legendary ? 5 : 3;
+    let aim = 0,
+      nearest = 280;
+    for (const target of [
+      ...world.enemies.filter((enemy) => !enemy.dead),
+      ...(world.boss && !world.boss.dead ? [world.boss] : []),
+      ...world.platforms.filter((block) => block.breakable && activePlatform(block)),
+    ]) {
+      const dx = (center(target) - x) * p.facing,
+        dy = target.y + target.h / 2 - y,
+        distance = Math.hypot(dx, dy),
+        angle = Math.atan2(dy, dx);
+      if (
+        dx >= -12 &&
+        distance <= nearest &&
+        angle >= (-72 * Math.PI) / 180 &&
+        angle <= (25 * Math.PI) / 180
+      ) {
+        aim = angle;
+        nearest = distance;
+      }
+    }
+    burst(world, x, y, "#fff3b1", 4);
+    for (const spread of legendary || p.powers.triple > 0
       ? [-0.18, 0, 0.18]
       : [0])
       world.bullets.push({
-        x: center(p) + p.facing * 12,
-        y: p.y + 14,
-        w: legendary ? 23 : 15,
-        h: legendary ? 5 : 3,
-        vx: (legendary ? 410 : 340) * p.facing,
-        vy: angle * 340,
+        x: x - width / 2,
+        y: y - height / 2,
+        w: width,
+        h: height,
+        vx: Math.cos(aim + spread) * speed * p.facing,
+        vy: Math.sin(aim + spread) * speed,
         life: 1.4,
         owner: "player",
         reflected: false,

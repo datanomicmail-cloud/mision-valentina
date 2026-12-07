@@ -10,7 +10,7 @@
 ## 2. Decisión e invariantes
 - Cada nivel declara su propio recorrido completo en `levels.js`; solo `createLevel` inicializa los campos de ejecución comunes.
 - Verano ofrece terrazas y huecos cortos; Neón, azoteas separadas y movimientos horizontales/verticales; backstage, pasarelas ascendentes y elevadores hasta una arena llana.
-- Se conservan 3200 px, seis cajas con IDs estables (dos ocultas), tres encuentros y tres checkpoints adicionales por nivel.
+- Se conservan 3200 px, seis cajas con IDs estables (dos ocultas), encuentros orgánicos (D-006) y tres checkpoints adicionales por nivel.
 - Cajas, plataformas y huecos se alcanzan con salto/doble salto base; los poderes no son llaves obligatorias.
 - Las alturas de checkpoint definen también la posición de bandera y efecto, usando el mismo mundo y solver.
 

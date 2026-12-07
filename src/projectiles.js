@@ -1,4 +1,5 @@
 import { activePlatform, center, overlap } from "./physics.js";
+import { config } from "./config.js";
 import { hitEnemy, hurtPlayer, hitBlock } from "./combat.js";
 import { hitBoss } from "./boss.js";
 import { accessOpen, openBox } from "./collectibles.js";
@@ -116,7 +117,7 @@ export function updateBullets(w, dt) {
       impact(w, b.x, b.y, "#ff92b7", true);
       if (Math.hypot(center(p) - b.x, p.y + 17 - b.y) < 30) hurtPlayer(w);
     }
-    if (b.y > 300 || b.y < 0 || b.x < w.camera - 120 || b.x > w.camera + 650)
+    if (b.y > 300 || b.y < 0 || b.x < w.camera - 120 || b.x > w.camera + config.width + 170)
       b.life = 0;
   }
   w.bullets = w.bullets.filter((b) => b.life > 0);
