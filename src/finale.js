@@ -52,43 +52,53 @@ export function showFinale(container, audio, onReplay, collected) {
   activate.type = "button";
   const caption = node("p", `${c.songTitle} · ${c.musicSubtitle}`),
     player = node("div");
-  // El iframe y el MP3 se crean únicamente tras el gesto. No hay peticiones de audio especulativas.
-  activate.addEventListener(
-    "click",
-    async () => {
-      activate.disabled = true;
-      await audio.unlock();
-      if (container.hidden || !content.isConnected) return;
-      audio.fanfare();
-      if (c.localAudioUrl) {
-        const local = node("audio");
-        local.controls = true;
-        local.preload = "none";
-        local.src = c.localAudioUrl;
-        local.addEventListener("error", () => {
-          caption.textContent =
-            "El audio local no está disponible. Puedes abrir la canción en YouTube.";
-          console.warn("No se pudo reproducir el MP3 configurado.");
-        });
-        player.append(local);
-        local.play().catch((error) => {
-          console.warn("Reproducción manual necesaria.", error);
-          caption.textContent = "Pulsa reproducir en el control de audio.";
-        });
-      } else {
-        const frame = node("iframe");
-        frame.title = `${c.artist} — ${c.songTitle} (YouTube oficial)`;
-        frame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(c.youtubeVideoId)}?playsinline=1&rel=0`;
-        frame.allow =
-          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
-        frame.referrerPolicy = "strict-origin-when-cross-origin";
-        frame.allowFullscreen = true;
-        player.append(frame);
-      }
-      activate.hidden = true;
-    },
-    { once: true },
-  );
+  // Respaldo sin MP3 local (o si falla su carga): el vídeo oficial se crea solo tras pulsar.
+  const embedYoutube = () => {
+    const frame = node("iframe");
+    frame.title = `${c.artist} — ${c.songTitle} (YouTube oficial)`;
+    frame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(c.youtubeVideoId)}?playsinline=1&rel=0`;
+    frame.allow =
+      "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+    frame.referrerPolicy = "strict-origin-when-cross-origin";
+    frame.allowFullscreen = true;
+    player.replaceChildren(frame);
+    activate.hidden = true;
+  };
+  let song = null;
+  if (c.localAudioUrl) {
+    // La canción suena sola al abrir el final (el gesto de la partida ya desbloqueó el audio);
+    // el botón alterna reproducir/pausa y sirve de respaldo si el navegador bloquea el autoplay.
+    song = node("audio");
+    song.controls = true;
+    song.preload = "auto";
+    song.muted = audio.muted;
+    song.src = c.localAudioUrl;
+    const label = () => {
+      activate.textContent = song.paused ? c.musicButton : c.pauseButton;
+    };
+    song.addEventListener("play", label);
+    song.addEventListener("pause", label);
+    song.addEventListener("error", () => {
+      console.warn("No se pudo cargar el MP3 del final; se ofrece YouTube.");
+      caption.textContent = "El audio local no está disponible. Pulsa para abrir la canción.";
+      song = null;
+      player.replaceChildren();
+      activate.textContent = c.musicButton;
+    });
+    player.append(song);
+    song.play().catch((error) => {
+      if (error.name !== "AbortError")
+        console.warn("El navegador espera un toque para la canción.", error);
+    });
+  } else audio.fanfare();
+  activate.addEventListener("click", async () => {
+    await audio.unlock();
+    if (container.hidden || !content.isConnected) return;
+    if (!song) embedYoutube();
+    else if (song.paused)
+      song.play().catch((error) => console.warn("No se pudo reproducir la canción.", error));
+    else song.pause();
+  });
   const link = node("a", `Abrir ${c.songTitle} en YouTube ↗`);
   link.href = `https://www.youtube.com/watch?v=${encodeURIComponent(c.youtubeVideoId)}`;
   link.target = "_blank";
@@ -120,8 +130,14 @@ export function showFinale(container, audio, onReplay, collected) {
   content.append(replay);
   container.append(fireworks, opening, content);
   const stopFireworks = startFireworks(fireworks);
+  // Ocultar la pestaña pausa la canción; al volver, el botón la reanuda.
+  const onVisibility = () => {
+    if (document.hidden) song?.pause();
+  };
+  document.addEventListener("visibilitychange", onVisibility);
   disposeFinale = () => {
     stopFireworks();
+    document.removeEventListener("visibilitychange", onVisibility);
     for (const media of container.querySelectorAll("audio")) media.pause();
     container.replaceChildren();
     container.hidden = true;

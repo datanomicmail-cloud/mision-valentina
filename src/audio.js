@@ -141,6 +141,12 @@ export class Audio {
     }
   }
   setTrack(track) {
+    const url = track ? config.stageAudioUrls[track] : null;
+    // Misma grabación (escenario → jefe): continúa sin cortes en lugar de reiniciar.
+    if (url && this.media && this.media.dataset.url === url) {
+      this.track = track;
+      return;
+    }
     if (this.media) {
       this.media.pause();
       this.media.removeAttribute("src");
@@ -150,11 +156,12 @@ export class Audio {
     this.track = track;
     this.beat = 0;
     this.next = this.ctx ? this.ctx.currentTime + 0.1 : 0;
-    const url = config.stageAudioUrls[track];
     if (url) {
       const media = new window.Audio();
       media.preload = "none";
       media.loop = true;
+      media.volume = 0.6;
+      media.dataset.url = url;
       media.src = url;
       media.addEventListener("error", () => {
         if (this.media !== media) return;

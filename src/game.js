@@ -290,7 +290,7 @@ export class Game {
         clearSave();
         this.input.enabled = false;
         this.input.clear();
-        this.audio.fanfare();
+        this.audio.setTrack(null);
         this.onEvent("state", this.state);
       }
     }
