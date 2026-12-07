@@ -42,7 +42,7 @@
 - D-008: superficies universales de cuatro caras, Albufera nivelada, Aria física, cañón compartido y MP3 lineal/SFX sin clic -> docs/decisiones/008-fisica-universal-aria-y-audio.md
 - D-009: Aria se agarra con el solver compartido; seguimiento de talón y PAC con contactos reales sin veto del arco completo -> docs/decisiones/009-aria-talon-pac-y-barras.md
 - D-010: daño efectivo al Guardián carga SÚPER solo con SÚPER inactivo (tasa y perforación actualizadas en D-011) -> docs/decisiones/010-super-por-dano-al-guardian.md
-- D-011: Guardián 18 HP (reflejo 3, PAC 2/6 s, BUSCA 9 s), bossHit +10 % y ★ SÚPER perforante (2 HP) -> docs/decisiones/011-balance-guardian-y-super-perforante.md
+- D-011: Guardián 26 HP (reflejo 2, PAC 1/5 s, BUSCA 7,5 s, invulnerabilidad 0,35 s), bossHit +7 % y ★ SÚPER perforante (1 HP) -> docs/decisiones/011-balance-guardian-y-super-perforante.md
 
 ## 4. Invariantes y verificación
 - Altura lógica 270 y ancho visible adaptado al aspecto del canvas; buffer 810 px de alto. Fullscreen móvil horizontal ocupa 100vw×100dvh sin deformar; suavizado high y anclaje subpíxel.
@@ -57,10 +57,10 @@
 - Toda plataforma activa bloquea las cuatro caras (incluye postura agachada, desplazamiento colgada y plasma); no existe `solid`. Cuevas/sótano tienen pozos abiertos sobre sus resortes, sin ascensor tapando la entrada del backstage.
 - Albufera: una lámina x=280..5900 a y=160, orillas a y=152 y lecho continuo somero y=216 / profundo y=258. Muelles, barcas, nenúfares, checkpoints y tesoros comparten esas cotas.
 - Agarre automático salvo con ABAJO; ABAJO suelta en seco y SALTAR impulsa (bloqueo 0,35 s), rebasar el extremo deja caer (0,30 s). Nado: brazada y buceo con ABAJO, sin botones extra.
-- Estrella +1,5 %, baja +4 %, caja +6 % y Guardián +10 % × daño (`gainSuper`), tope 100 % y HUD entero; reflejo +30 %, PAC +20 %, disparo +10 %, sin carga del jefe por impactos bloqueados ni con `superTimer > 0`. SÚPER dura 10 s, con inmunidad, plasma perforante y Cometa que atraviesan defensas del Guardián (2 HP/golpe). AU PIED/PAC/BUSCA tienen prioridad.
+- Estrella +1,5 %, baja +4 %, caja +6 % y Guardián +7 % × daño (`gainSuper`), tope 100 % y HUD entero; reflejo +14 %, golpe fase 2/3 +7 %, sin carga del jefe por impactos bloqueados ni con `superTimer > 0`. SÚPER dura 10 s, con inmunidad, plasma perforante y Cometa que atraviesan defensas del Guardián (1 HP/golpe cada 0,85 s ≈ 1 fase). AU PIED/PAC/BUSCA tienen prioridad.
 - Plasma selecciona el blanco vivo más cercano a ≤280 px, delante y entre −72°/+25°; Triple/SÚPER centran su abanico en él con velocidad constante, sin alterar colisiones ni fases.
 - Aria solo se engancha a la barra de Valentina; planifica saltos entre apoyos y barras y espera sin destino seguro, sin impulsos ciegos al soltar. Colgada usa `hanging`/`regrabLock` del solver; el renderer balancea `aria_hang` desde la boca. Solo Valentina activa resortes y tablones frágiles. Recuperación exclusivamente fuera de pantalla con parábola hacia suelo libre; nunca sobre Valentina suspendida.
-- Guardián (18 HP por tercios, invulnerabilidad 0,22 s) vencible con 0% SÚPER y cero cajas: agacharse/AU PIED (3 HP), saltar ondas/PAC (2 HP, 6 s) y BUSCA revela núcleo (9 s); con ★ SÚPER atraviesa cualquier fase (2 HP).
+- Guardián (26 HP por tercios, invulnerabilidad 0,35 s normal / 0,85 s en SÚPER) vencible con 0% SÚPER y cero cajas: agacharse/AU PIED (2 HP), saltar ondas/PAC (1 HP, 5 s) y BUSCA revela núcleo (7,5 s); con ★ SÚPER atraviesa cualquier fase (1 HP).
 - `level.isFinalStage`, `level.exitX`, `level.arena`, `level.masterChest`, pistas por nombre y `totalBoxes` sustituyen los hardcodes de posición/meta.
 - Audio local solo con URL explícita; YouTube oficial `XdLmXLk5ItA` se crea tras pulsar en el final.
 - Pirotecnia con un único RAF y listener propio de visibilidad: ocultar cancela/vacía; volver reinicia el reloj; replay cancela, limpia y retira el listener.

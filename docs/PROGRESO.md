@@ -1,5 +1,9 @@
 # Progreso Reciente — mision-valentina (máx. 120 líneas · más reciente arriba)
 
+- 2026-12-07 · fix-punto-dulce-jefe · Calibrado el Guardián al término medio: 26 HP, invulnerabilidad 0,35 s normal / 0,85 s en SÚPER, reflejo 2 HP, PAC 1 HP (5 s expuesto), BUSCA 7,5 s, bossHit +7 % y ★ SÚPER perforante a 1 HP por golpe (~8-10 HP / ~1 fase por activación de 10 s).
+  Ajustados los parámetros en `boss.js`, `projectiles.js`, `aria.js`, `config.js` y D-011 sin añadir rutas nuevas.
+  Verificado en Chrome real (0 errores JS/HTTP).
+
 - 2026-12-07 · feat-tutorial-inicio · Añadida pantalla modal compacta `Guía de Misión` (`#tutorial-panel`) antes de empezar una partida nueva y accesible desde `¿CÓMO JUGAR?` en portada, detallando controles de Valentina y los tres comandos/mecánicas de Aria (sin interrumpir `CONTINUAR MISIÓN`).
   Reutiliza `.overlay.modal` y `.panel` existentes con diseño responsive de 2 columnas sin scroll en móvil horizontal ni código duplicado.
   Verificado en Chrome real escritorio (1280×720) y móvil horizontal (844×390) con 0 overflow y 0 errores JS.
