@@ -3,16 +3,15 @@ import { createLevel } from "./levels.js";
 import { center, clamp, overlap, updatePlatforms } from "./physics.js";
 import {
   createAria,
-  createEnemy,
   createPlayer,
-  burst,
-  hitEnemy,
-  hurtPlayer,
   updateAria,
-  updateEnemies,
   updatePlayer,
 } from "./entities.js";
-import { createBoss, hitBoss, updateBoss } from "./boss.js";
+import { createEnemy, updateEnemies } from "./enemies.js";
+import { burst, impact } from "./effects.js";
+import { updateBullets } from "./projectiles.js";
+import { updateCollectibles } from "./collectibles.js";
+import { createBoss, updateBoss } from "./boss.js";
 
 export class Game {
   constructor(audio, input, onEvent) {
@@ -21,10 +20,18 @@ export class Game {
     this.onEvent = onEvent;
     this.state = "TITLE";
     this.paused = false;
-    this.collected = new Set();
+    this.progress = {
+      collected: new Set(),
+      collectedStars: new Set(),
+      rewardedEnemies: new Set(),
+      superMeter: 0,
+      superTimer: 0,
+    };
     this.retryCount = 0;
-    this.serial = 0;
     this.loadStage(0);
+  }
+  get collected() {
+    return this.progress.collected;
   }
   loadStage(index) {
     const { platforms, boxes, enemies, gates, tutorials, ...level } =
@@ -36,31 +43,38 @@ export class Game {
       aria: createAria(player),
       platforms,
       boxes,
-      enemies: enemies.map((e) =>
-        createEnemy(e.type, e.x, e.y, `enemy-${this.serial++}`),
+      enemies: enemies.map((e, i) =>
+        createEnemy(e.type, e.x, e.y, `stage-${index}-enemy-${i}`),
       ),
       gates,
       tutorials,
-      boss: index === 2 ? createBoss() : null,
+      boss: level.isFinalStage ? createBoss() : null,
       bossStarted: false,
       bullets: [],
       particles: [],
+      rings: [],
+      hitstop: 0,
       time: 0,
       camera: 0,
       shake: 0,
       respawning: false,
       checkpoint: 0,
-      collected: this.collected,
+      progress: this.progress,
       audio: this.audio,
       message: (...args) => this.onEvent("message", args),
-      biteBoss: () => hitBoss(this.world, "pac", 1),
     };
     this.captureCheckpoint(0);
-    this.audio.setTrack(index);
+    this.audio.setTrack(level.track);
     this.onEvent("stage", index);
   }
   start() {
     this.collected.clear();
+    this.progress.collectedStars.clear();
+    this.progress.rewardedEnemies.clear();
+    this.progress.superMeter = 0;
+    this.progress.superTimer = 0;
+    this.audio.legendary = false;
+    this.audio.setPaused(false);
     this.retryCount = 0;
     this.loadStage(0);
     this.state = "PLAYING";
@@ -69,7 +83,7 @@ export class Game {
     this.input.clear();
     this.onEvent("state", this.state);
     this.onEvent("message", [
-      "Una misión secreta, dieciocho cajas y tu mejor compañera.",
+      "Una misión secreta, treinta cajas y tu mejor compañera.",
       4,
     ]);
   }
@@ -120,10 +134,15 @@ export class Game {
     Object.assign(this.world, saved, {
       bullets: [],
       particles: [],
+      rings: [],
+      hitstop: 0,
       respawning: false,
       shake: 0,
     });
     this.world.player.invulnerable = 2;
+    this.audio.setTrack(
+      this.world.bossStarted ? "boss" : this.world.level.track,
+    );
     this.world.camera = clamp(
       this.world.player.x - 135,
       0,
@@ -139,6 +158,24 @@ export class Game {
     if (this.paused || !["PLAYING", "BOSS_DEFEAT"].includes(this.state)) return;
     const w = this.world,
       p = w.player;
+    this.progress.superTimer = Math.max(0, this.progress.superTimer - dt);
+    // Hitstop pertenece a la simulación; no acumula entradas ni altera el renderizador.
+    if (w.hitstop > 0) {
+      w.hitstop = Math.max(0, w.hitstop - dt);
+      return;
+    }
+    if (
+      this.input.consume("super") &&
+      this.progress.superMeter === 100 &&
+      this.progress.superTimer === 0
+    ) {
+      this.progress.superMeter = 0;
+      this.progress.superTimer = 10;
+      this.audio.sfx("super");
+      w.message("★ MODO LEYENDA · ¡Valentina y Aria, imparables!", 3);
+      impact(w, center(p), p.y + 17, "#ffb4db", true);
+    }
+    this.audio.legendary = this.progress.superTimer > 0;
     w.time += dt;
     w.shake = Math.max(0, w.shake - dt);
     updatePlatforms(w, dt);
@@ -147,8 +184,10 @@ export class Game {
     updateEnemies(w, dt);
     this.updateGates(dt);
     updateBoss(w, dt);
-    this.updateBullets(dt);
-    this.updateBoxes();
+    updateBullets(w, dt);
+    updateCollectibles(w);
+    for (const ring of w.rings) ring.life -= dt;
+    w.rings = w.rings.filter((r) => r.life > 0);
     if (w.respawning) {
       this.respawn();
       return;
@@ -170,7 +209,7 @@ export class Game {
       particle.life -= dt;
       particle.x += particle.vx * dt;
       particle.y += particle.vy * dt;
-      particle.vy += 180 * dt;
+      if (particle.kind !== "bubble") particle.vy += 180 * dt;
     }
     w.particles = w.particles.filter((p) => p.life > 0).slice(-350);
     w.enemies = w.enemies.filter((e) => !e.dead);
@@ -181,11 +220,11 @@ export class Game {
       this.state = "BOSS_DEFEAT";
       w.bullets = [];
       w.enemies = [];
-      this.audio.setTrack(-1);
+      this.audio.setTrack(null);
       this.onEvent("state", this.state);
     }
-    if (p.x > 3110 && w.gates.every((g) => g.cleared)) {
-      if (w.level.stage < 2) {
+    if (p.x > w.level.exitX && w.gates.every((g) => g.cleared)) {
+      if (!w.level.isFinalStage) {
         this.state = "STAGE_CLEAR";
         this.input.enabled = false;
         this.input.clear();
@@ -224,19 +263,17 @@ export class Game {
           }
           gate.wave++;
           gate.wait = 1.2;
-          const types =
-            w.level.stage === 0
-              ? gate.wave === 1
-                ? ["patrol", "hopper"]
-                : ["shield", "drone", gate.wave % 2 ? "hopper" : "patrol"]
-              : ["shield", "drone", "shield", "hopper"];
+          const types = w.level.waveTypes.slice(
+            gate.wave % 2,
+            (gate.wave % 2) + 3,
+          );
           types.forEach((type, i) => {
             const e = createEnemy(
               type,
               gate.x - 115 + i * 42,
               // Los refuerzos caen sobre el suelo/azotea usando el solver compartido.
-              type === "drone" ? 118 : 60,
-              `enemy-${this.serial++}`,
+              ["drone", "bomber"].includes(type) ? 70 : 60,
+              `${gate.id}-wave-${gate.wave}-enemy-${i}`,
             );
             e.gateId = gate.id;
             w.enemies.push(e);
@@ -246,95 +283,5 @@ export class Game {
       }
       break;
     }
-  }
-  updateBullets(dt) {
-    const w = this.world,
-      p = w.player;
-    for (const b of w.bullets) {
-      b.x += b.vx * dt;
-      b.y += b.vy * dt;
-      b.life -= dt;
-      if (b.owner === "enemy") {
-        const aura = { x: center(p) - 33, y: p.y - 9, w: 66, h: p.h + 20 };
-        if (w.aria.mode === "defend" && overlap(b, aura)) {
-          b.owner = "player";
-          b.reflected = true;
-          b.life = 5;
-          const source =
-            b.sourceId === "guardian"
-              ? w.boss
-              : w.enemies.find((e) => e.id === b.sourceId && !e.dead);
-          const angle = source
-            ? Math.atan2(source.y + source.h / 2 - b.y, center(source) - b.x)
-            : Math.atan2(-b.vy, -b.vx);
-          b.vx = Math.cos(angle) * 205;
-          b.vy = Math.sin(angle) * 205;
-          w.audio.sfx("reflect");
-          burst(w, b.x, b.y, "#ffce69", 8);
-        } else if (overlap(b, p)) {
-          hurtPlayer(w);
-          b.life = 0;
-        }
-      } else {
-        for (const e of w.enemies)
-          if (!e.dead && overlap(b, e)) {
-            hitEnemy(
-              w,
-              e,
-              b.reflected ? 3 : 1,
-              b.reflected ? "reflected" : "shot",
-              Math.sign(b.vx),
-            );
-            b.life = 0;
-            break;
-          }
-        if (b.life > 0 && w.boss && !w.boss.dead && overlap(b, w.boss)) {
-          hitBoss(w, b.reflected ? "reflected" : "shot", b.reflected ? 2 : 1);
-          b.life = 0;
-        }
-        if (b.life > 0)
-          for (const box of w.boxes)
-            if (
-              (!box.hidden || box.revealed) &&
-              !this.collected.has(box.id) &&
-              overlap(b, box)
-            ) {
-              this.openBox(box);
-              b.life = 0;
-              break;
-            }
-      }
-      if (b.y > 300 || b.y < 0 || b.x < w.camera - 120 || b.x > w.camera + 650)
-        b.life = 0;
-    }
-    w.bullets = w.bullets.filter((b) => b.life > 0);
-  }
-  updateBoxes() {
-    for (const box of this.world.boxes)
-      if (
-        !this.collected.has(box.id) &&
-        (!box.hidden || box.revealed) &&
-        overlap(this.world.player, box)
-      )
-        this.openBox(box);
-  }
-  openBox(box) {
-    if (this.collected.has(box.id)) return;
-    this.collected.add(box.id);
-    const w = this.world,
-      p = w.player;
-    if (box.power === "heart") {
-      p.hearts = Math.min(4, p.hearts + 1);
-      p.heartShield = true;
-    } else p.powers[box.power] = config.powers[box.power];
-    const names = {
-      triple: "Disparo Triple · 10 s de chispas",
-      turbo: "Súper Salto / Turbo · 10 s",
-      frenzy: "Aria Frenzy · 8 s de energía pura",
-      heart: "Escudo Corazón · +1 corazón y un golpe protegido",
-    };
-    w.message(`✦ ${this.collected.size}/18 · ${names[box.power]}`);
-    burst(w, box.x + 11, box.y, "#ffda78", 22);
-    this.audio.sfx("box");
   }
 }

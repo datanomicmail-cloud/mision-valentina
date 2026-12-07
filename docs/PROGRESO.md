@@ -1,5 +1,9 @@
 # Progreso Reciente — mision-valentina (máx. 120 líneas · más reciente arriba)
 
+- 2026-12-07 · v2-deluxe · Cinco mundos propios, 30 cajas, 232 estrellas, siete enemigos, agua/agarre, muros/cavernas, trampolines, plataformas frágiles y 10 s de Leyenda con assets HD suministrados.
+  Progreso idempotente separado del checkpoint; retirados hardcodes de tres mundos/18 cajas, seriales de bajas y plataformas siempre unidireccionales. Combate, proyectiles y escenografía separados por dominio.
+  Chromium 1920×1080 y táctil 844×390 sin errores JS/HTTP; 30 cajas, nado/salida, agarre, rotura, carga/reintento y jefe base táctil verificados; evidencia y límites en VALIDACION.
+
 > Ventana deslizante de entregas recientes (`YYYY-MM-DD · <slug> · qué se hizo, por qué y qué se simplificó/borró`).
 > Cuando supera 120 líneas, `f.py` rota automáticamente las entradas antiguas a `docs/historico/`.
 

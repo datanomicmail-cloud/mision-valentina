@@ -13,6 +13,13 @@ const spriteNames = [
   "boss_guardian",
   "magic_box",
   "master_chest",
+  "valentina_hang",
+  "aria_comet",
+  "enemy_mortar",
+  "enemy_aquatic",
+  "enemy_bomber",
+  "star_coin",
+  "breakable_block",
 ];
 const images = new Map();
 export async function loadAssets() {
@@ -20,7 +27,7 @@ export async function loadAssets() {
   await Promise.all(
     [
       ...spriteNames.map((name) => [name, `assets/sprites/${name}.png`]),
-      ...["tarde", "neon", "escenario"].map((name) => [
+      ...["tarde", "albufera", "colombia", "neon", "escenario"].map((name) => [
         name,
         `assets/bg/bg_${name}.jpg`,
       ]),

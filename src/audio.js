@@ -1,7 +1,7 @@
 export class Audio {
   constructor() {
     this.ctx = null;
-    this.track = 0;
+    this.track = "summer";
     this.beat = 0;
     this.next = 0;
     this.paused = false;
@@ -101,6 +101,11 @@ export class Audio {
       hit: [140, 0.15, "sawtooth", 0.3, 45],
       checkpoint: [660, 0.3, "triangle", 0.4, 1320],
       reflect: [1000, 0.13, "square", 0.25, 1600],
+      splash: [420, 0.18, "sine", 0.3, 110],
+      break: [160, 0.3, "sawtooth", 0.35, 35],
+      star: [880, 0.16, "triangle", 0.25, 1760],
+      bounce: [170, 0.25, "triangle", 0.35, 850],
+      super: [330, 0.8, "sawtooth", 0.3, 1320],
       boom: [90, 0.35, "sawtooth", 0.4, 22],
     };
     const s = sounds[name];
@@ -111,30 +116,39 @@ export class Audio {
       !this.ctx ||
       this.paused ||
       this.ctx.state !== "running" ||
-      this.track < 0
+      this.track === null
     )
       return;
     const t = this.ctx.currentTime;
     if (this.next < t) this.next = t + 0.02;
-    const motifs = [
-      [261.63, 311.13, 392, 466.16, 392, 311.13, 349.23, 392],
-      [261.63, 392, 523.25, 466.16, 349.23, 392, 311.13, 233.08],
-      [261.63, 311.13, 392, 415.3, 349.23, 392, 466.16, 392],
-      [130.81, 155.56, 196, 207.65, 174.61, 155.56, 196, 233.08],
-    ];
+    const motifs = {
+      summer: [261.63, 311.13, 392, 466.16, 392, 311.13, 349.23, 392],
+      neon: [261.63, 392, 523.25, 466.16, 349.23, 392, 311.13, 233.08],
+      stage: [261.63, 311.13, 392, 415.3, 349.23, 392, 466.16, 392],
+      boss: [130.81, 155.56, 196, 207.65, 174.61, 155.56, 196, 233.08],
+      lagoon: [293.66, 369.99, 440, 554.37, 493.88, 440, 369.99, 329.63],
+      colombia: [392, 493.88, 587.33, 659.25, 587.33, 493.88, 440, 369.99],
+    };
     while (this.next < t + 0.12) {
-      const notes = motifs[Math.min(3, this.track)],
+      const notes = motifs[this.track],
         n = notes[this.beat % notes.length],
         delay = this.next - t;
       this.tone(n, 0.13, "triangle", 0.17, delay);
       if (this.beat % 2 === 0) this.tone(n / 2, 0.15, "square", 0.08, delay);
       if (this.beat % 4 === 0) this.tone(80, 0.12, "sine", 0.7, delay, 30);
+      if (this.legendary) this.tone(n * 2, 0.08, "sine", 0.1, delay);
       this.beat++;
-      this.next += this.track === 3 ? 0.19 : 0.25;
+      this.next += this.legendary
+        ? 0.16
+        : this.track === "boss"
+          ? 0.19
+          : this.track === "colombia"
+            ? 0.22
+            : 0.25;
     }
   }
   fanfare() {
-    this.setTrack(-1);
+    this.setTrack(null);
     // Motivo original en Cm: C5, Eb5, G5, Ab5, F5.
     [523.25, 622.25, 783.99, 830.61, 698.46, 783.99, 1046.5].forEach((n, i) => {
       this.tone(n, i === 6 ? 1.2 : 0.24, "square", 0.22, i * 0.22);

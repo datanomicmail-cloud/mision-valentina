@@ -1,6 +1,6 @@
 # Misión Secreta · Valentina & Aria
 
-Arcade pixel-art para regalar por enlace. HTML, Canvas 2D, módulos ES y Web Audio;
+Arcade Deluxe de cinco mundos, 30 Cajas Mágicas y estrellas para regalar por enlace. HTML, Canvas 2D, módulos ES y Web Audio;
 sin instalación, servidor de aplicación, base de datos ni compilación.
 
 Desde la raíz del repositorio:
@@ -16,16 +16,20 @@ el aviso también permite continuar en vertical.
 | Acción                          | Teclado         | Táctil              |
 | ------------------------------- | --------------- | ------------------- |
 | Moverse                         | ← → / A D       | ◀ ▶               |
-| Saltar / doble salto            | Espacio / W / ↑ | SALTAR              |
+| Saltar / nadar / soltar barra   | Espacio / W / ↑ | SALTAR              |
 | Disparar                        | J / X           | DISPARAR (mantener) |
 | Morder / romper coraza          | K               | PAC                 |
 | Defender / reflejar proyectiles | L               | AU PIED             |
 | Revelar secretos / núcleo       | I               | BUSCA               |
+| Modo Leyenda (10 s al 100%)     | U / Shift       | ★ SÚPER             |
 | Pausar                          | P / Escape      | Ⅱ                   |
 
 Las banderas recuperan los cuatro corazones. Caer o perderlos devuelve al último
 checkpoint inmediatamente, con Aria y habilidades listas. Las cajas recogidas
-no se pierden al reintentar. No hay límite de reintentos ni cuenta atrás.
+no se pierden al reintentar; tampoco las estrellas ni la carga SÚPER. Cada estrella
+suma 5% y cada baja nueva 12%; al 100%, activa 10 segundos de Modo Leyenda.
+Las barras se agarran al saltar, el agua permite nadar y los muros se rompen con
+dos rayos o un PAC de Aria. No hay límite de reintentos ni cuenta atrás.
 Las tres zonas de guardianes de cada nivel se abren al completar sus oleadas.
 
 ## Personalización y publicación

@@ -1,4 +1,5 @@
 import { config } from "./config.js";
+import { totalBoxes } from "./levels.js";
 function node(tag, text, className) {
   const element = document.createElement(tag);
   if (text) element.textContent = text;
@@ -105,7 +106,13 @@ export function showFinale(container, audio, onReplay, collected) {
   content.append(
     grid,
     node("p", c.signature, "signature"),
-    node("p", c.collectionSubtitle.replace("{count}", collected), "keys"),
+    node(
+      "p",
+      c.collectionSubtitle
+        .replace("{count}", collected)
+        .replace("{total}", totalBoxes),
+      "keys",
+    ),
   );
   const replay = node("button", c.replayButton, "primary");
   replay.addEventListener(

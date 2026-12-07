@@ -1,5 +1,6 @@
 import { center, distance, overlap } from "./physics.js";
-import { burst, hurtPlayer } from "./entities.js";
+import { hurtPlayer } from "./combat.js";
+import { burst, impact } from "./effects.js";
 export function createBoss() {
   return {
     id: "guardian",
@@ -40,7 +41,7 @@ export function hitBoss(world, kind, damage = 1) {
   b.flash = 0.15;
   b.invulnerable = 0.12;
   world.shake = 0.15;
-  burst(world, center(b), b.y + 30, "#ffce69", 14);
+  impact(world, center(b), b.y + 30, "#ffce69", true);
   world.audio.sfx("hit");
   const phase = b.hp > 12 ? 1 : b.hp > 6 ? 2 : 3;
   if (phase !== b.phase) {
@@ -67,7 +68,7 @@ export function updateBoss(world, dt) {
   if (!b || b.dead || world.player.x < 2780) return;
   if (!world.bossStarted) {
     world.bossStarted = true;
-    world.audio.setTrack(3);
+    world.audio.setTrack("boss");
     world.message("EL GUARDIÁN · FASE 1: refleja sus notas con AU PIED.", 6);
   }
   for (const key of ["exposed", "revealed", "flash", "invulnerable"])

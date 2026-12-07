@@ -36,7 +36,7 @@
             ><span id="stage-name"></span>
           </div>
           <div class="hud-right">
-            <span id="box-count">✦ 00/18</span
+            <span id="box-count">✦ 00/30</span
             ><button
               id="mute"
               aria-label="Silenciar sonido"
@@ -45,12 +45,24 @@
               SONIDO ON</button
             ><button id="pause" aria-label="Pausar">Ⅱ</button>
           </div>
+          <div
+            id="super-meter"
+            role="progressbar"
+            aria-label="Carga Súper"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+          >
+            <i id="super-fill"></i><span id="super-label">★ SÚPER 0%</span>
+          </div>
           <div id="power-bars"></div>
         </header>
         <div id="toast" role="status" aria-live="polite"></div>
         <section id="title" class="overlay">
           <div class="title-copy">
-            <p class="eyebrow">UNA AVENTURA PARA DOS · EDICIÓN CUMPLEAÑOS</p>
+            <p class="eyebrow">
+              UNA AVENTURA PARA DOS · EDICIÓN DELUXE · 32-BIT
+            </p>
             <h1>
               MISIÓN<br /><span>SECRETA</span><b>VALENTINA <i>&</i> ARIA</b>
             </h1>
@@ -62,12 +74,13 @@
               CARGANDO MISIÓN…
             </button>
             <p id="load-status" role="status">
-              Preparando el mundo pixel a pixel
+              Preparando cinco mundos de aventura
             </p>
             <p class="keys">
               ← → / A D · ESPACIO saltar · J disparar<br />K
               <strong>PAC</strong> · L <strong>AU PIED</strong> · I
-              <strong>BUSCA</strong> · P pausa
+              <strong>BUSCA</strong> · U / Shift <strong>★ SÚPER</strong> · P
+              pausa
             </p>
           </div>
           <div class="title-art" aria-hidden="true">
@@ -84,7 +97,7 @@
               >OBJETIVO: CAJA MAESTRA<br />COMPAÑERA: INSEPARABLE</span
             >
           </div>
-          <span class="edition">01 / 03 · NINGUNA MISIÓN SE HACE SOLA</span>
+          <span class="edition">01 / 05 · NINGUNA MISIÓN SE HACE SOLA</span>
         </section>
         <section id="pause-panel" class="overlay modal" hidden>
           <div class="panel">
@@ -130,6 +143,14 @@
             </button>
           </div>
           <div class="actions">
+            <button
+              id="super-button"
+              data-action="super"
+              aria-label="Activar Modo Leyenda"
+              aria-disabled="true"
+            >
+              <b>★ SÚPER</b><small>0% · U / ⇧</small>
+            </button>
             <button data-action="jump" aria-label="Saltar">SALTAR</button
             ><button data-action="shoot" aria-label="Disparar">DISPARAR</button>
           </div>
