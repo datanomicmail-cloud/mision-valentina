@@ -2,7 +2,7 @@ import { config } from "./config.js";
 import { activePlatform, center, overlap } from "./physics.js";
 import { burst, impact } from "./effects.js";
 
-// Única entrada de carga ★ SÚPER (estrella, baja nueva o caja abierta); tope 100 %.
+// Única entrada de carga ★ SÚPER (estrella, baja nueva, caja o daño al jefe); tope 100 %.
 export function gainSuper(world, amount) {
   world.progress.superMeter = Math.min(100, world.progress.superMeter + amount);
 }

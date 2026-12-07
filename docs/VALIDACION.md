@@ -1,5 +1,12 @@
 # Validación real — mision-valentina
 
+## fix-super-jefe · 2026-12-07
+- Stack estático completo: `python -m http.server 4196 --bind 127.0.0.1`; Chrome instalado vía Playwright (`channel=chrome`), escritorio 1280×720 y móvil táctil emulado 844×390 DPR 2; sin BD/backend/build.
+- Ocho casos por tamaño con disparos y `Game.update` reales: escudo/coraza/núcleo oculto conservan HP y carga 0; fase 2 expuesta suma 4×8 % y fase 3 revelada 3×8 %; Leyenda en fases 2/3 daña sin cargar; desde 96 % llega a 100 % y no lo supera. HUD confirma 100.
+- Combate completo por tamaño, desde checkpoint 6 y carga 0, sin activar SÚPER: Guardián vencido en 1938 pasos, tres fases, cero reintentos; cinco reflejos dan 5×16 % y los siguientes golpes +8/+8/+4 % hasta 100 %, conservado hasta la victoria.
+- Cero excepciones JS, console.error/warnings o HTTP ≥400; `node --check` de todos los módulos y `git diff --check` correctos. Evidencia fuera de Git: `%TEMP%/mision-fix-super-jefe/` (`review.py`, `review.json` y capturas escritorio/móvil de barra 100 % y victoria).
+- Límites: casos con posiciones/fases iniciales preparadas e invulnerabilidad para aislar impactos, combate mediante piloto y simulación acelerada; móvil emulado, sin afirmar partida humana continua ni dispositivo físico.
+
 ## fix-aria-y-enemigos · efectos secundarios de canHang · 2026-12-07
 - Stack estático completo: `python -m http.server 4195 --bind 127.0.0.1`; Chrome instalado vía Playwright (`channel=chrome`), escritorio 1280×720 y móvil táctil emulado 844×390 DPR 2, sin BD/backend/build.
 - Contactos con las 22 superficies bounce/crumble reales de los cinco mundos: 120 pasos por entidad/superficie/tamaño con `moveBody`/`updatePlatforms`. Aria permanece apoyada sin impulso, compresión ni colapso; Valentina conserva los siete resortes y los quince colapsos. Cero penetraciones de Aria.

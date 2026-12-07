@@ -4,7 +4,7 @@
 - Regalo arcade mobile-first v4: cinco mundos de ~6200 px, 30 Cajas Mágicas, nueve enemigos, Guardián móvil y sorpresa final editable con banda sonora MP3.
 - Stack: HTML/CSS + Canvas 2D + módulos ES + Web Audio. Sitio estático; no necesita BD, backend, instalación ni build.
 - Arranque completo desde la raíz: `python -m http.server 4173 --bind 127.0.0.1`.
-- URL: `http://127.0.0.1:4173`; esta entrega comprobada en 4194 (`python -m http.server 4194 --bind 127.0.0.1`). No abrir mediante `file://`.
+- URL: `http://127.0.0.1:4173`; esta entrega comprobada en 4196 (`python -m http.server 4196 --bind 127.0.0.1`). No abrir mediante `file://`.
 
 ## 2. Módulos y piezas canónicas
 - `index.html` / `styles.css`: portada sin spoilers, HUD, barra/botón SÚPER, pausa, orientación y pase final. En partida `#screen` es columna flex: canvas arriba y dock `#controls` (72 px en móvil) debajo, nunca encima del suelo.
@@ -21,7 +21,7 @@
 - `src/combat.js`: únicas reglas de daño, recompensas idempotentes, `gainSuper`, inmunidad y rotura de bloques.
 - `src/projectiles.js`: plasma, gravedad de bombas, reflejo con gravedad cero, perforación con `hitIds` y colisión contra todas las plataformas activas antes de objetivos.
 - `src/collectibles.js`: estrellas/cajas idempotentes, poderes y `requiresBlockId`; BUSCA revela, pero no abre accesos cerrados.
-- `src/boss.js`: Guardián móvil (`move/leap/dash/stunned` + `timer`, recortado a `level.arena`) y único filtro `hitBoss` de las fases reflejo/coraza/núcleo, también para Aria Cometa.
+- `src/boss.js`: Guardián móvil (`move/leap/dash/stunned` + `timer`, recortado a `level.arena`) y único filtro `hitBoss` de las fases reflejo/coraza/núcleo, también para Aria Cometa; daño efectivo carga SÚPER mediante `gainSuper` solo fuera de Leyenda.
 - `src/game.js`: único mundo mutable, progreso separado del snapshot, estados, avance continuo por posición, hitstop y restauración atómica; pausa permite guardar/salir o reiniciar.
 - `src/save.js`: único acceso a `mision-valentina-save-v4` (`SAVE_KEY`); valida tipos, rangos e IDs reales y devuelve éxito de escritura. Constructor y restauración no escriben.
 - `src/effects.js`: partículas/anillos como datos de simulación; el renderer no modifica física ni temporizadores.
@@ -41,6 +41,7 @@
 - D-007: mundos ×2 en módulos, joystick 2D/agacharse, nado en el solver, soltar barras, jefe móvil por arena, SÚPER 1,5/4/6 y guardado v4 -> docs/decisiones/007-niveles-largos-crouch-nado-y-jefe-movil.md
 - D-008: superficies universales de cuatro caras, Albufera nivelada, Aria física, cañón compartido y MP3 lineal/SFX sin clic -> docs/decisiones/008-fisica-universal-aria-y-audio.md
 - D-009: Aria se agarra con el solver compartido; seguimiento de talón y PAC con contactos reales sin veto del arco completo -> docs/decisiones/009-aria-talon-pac-y-barras.md
+- D-010: daño efectivo al Guardián carga +8 % por punto solo con SÚPER inactivo y tras el filtro único de fases -> docs/decisiones/010-super-por-dano-al-guardian.md
 
 ## 4. Invariantes y verificación
 - Altura lógica 270 y ancho visible adaptado al aspecto del canvas; buffer 810 px de alto. Fullscreen móvil horizontal ocupa 100vw×100dvh sin deformar; suavizado high y anclaje subpíxel.
@@ -55,7 +56,7 @@
 - Toda plataforma activa bloquea las cuatro caras (incluye postura agachada, desplazamiento colgada y plasma); no existe `solid`. Cuevas/sótano tienen pozos abiertos sobre sus resortes, sin ascensor tapando la entrada del backstage.
 - Albufera: una lámina x=280..5900 a y=160, orillas a y=152 y lecho continuo somero y=216 / profundo y=258. Muelles, barcas, nenúfares, checkpoints y tesoros comparten esas cotas.
 - Agarre automático salvo con ABAJO; ABAJO suelta en seco y SALTAR impulsa (bloqueo 0,35 s), rebasar el extremo deja caer (0,30 s). Nado: brazada y buceo con ABAJO, sin botones extra.
-- Estrella +1,5 %, baja +4 %, caja +6 % (`gainSuper`), tope 100 % y HUD entero; SÚPER dura 10 s, con inmunidad, plasma perforante y Cometa. AU PIED/PAC/BUSCA tienen prioridad.
+- Estrella +1,5 %, baja +4 %, caja +6 % y Guardián +8 % × daño (`gainSuper`), tope 100 % y HUD entero; reflejo +16 %, golpe efectivo fase 2/3 +8 %, sin carga del jefe por impactos bloqueados ni con `superTimer > 0`. SÚPER dura 10 s, con inmunidad, plasma perforante y Cometa. AU PIED/PAC/BUSCA tienen prioridad.
 - Plasma selecciona el blanco vivo más cercano a ≤280 px, delante y entre −72°/+25°; Triple/SÚPER centran su abanico en él con velocidad constante, sin alterar colisiones ni fases.
 - Aria solo se engancha a la barra de Valentina; planifica saltos entre apoyos y barras y espera sin destino seguro, sin impulsos ciegos al soltar. Colgada usa `hanging`/`regrabLock` del solver; el renderer balancea `aria_hang` desde la boca. Solo Valentina activa resortes y tablones frágiles. Recuperación exclusivamente fuera de pantalla con parábola hacia suelo libre; nunca sobre Valentina suspendida.
 - Guardián (30 HP por tercios) vencible con 0% SÚPER y cero cajas: agacharse/AU PIED, saltar ondas/PAC y BUSCA revela núcleo.
