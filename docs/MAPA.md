@@ -35,13 +35,14 @@
 - D-001: arcade estático, un mundo/solver, entrada por fuentes, checkpoints atómicos y audio por gesto -> docs/decisiones/001-arquitectura-arcade-estatico.md
 - D-002: recorridos declarativos independientes y alcanzables con habilidades base -> docs/decisiones/002-recorridos-independientes.md
 - D-003: assets HD nativos, buffer 3× y suavizado de alta calidad -> docs/decisiones/003-renderizado-hd.md
-- D-004: cinco mundos, progreso idempotente fuera del checkpoint, precedencia física y SÚPER sin saltarse las fases del jefe -> docs/decisiones/004-edicion-deluxe-5-mundos.md
+- D-004: cinco mundos, progreso idempotente fuera del checkpoint y precedencia física (SÚPER ante el jefe sustituido por D-011) -> docs/decisiones/004-edicion-deluxe-5-mundos.md
 - D-005: guardado validado, restauración completa, reaparición segura, enemigos regionales, audio nominal y un canvas final -> docs/decisiones/005-guardado-spawns-y-final-cac.md
 - D-006: fullscreen uniforme, dock táctil bajo el canvas, joystick continuo, autoapuntado asistido y recorridos sin barreras artificiales -> docs/decisiones/006-movil-y-recorrido-continuo.md
 - D-007: mundos ×2 en módulos, joystick 2D/agacharse, nado en el solver, soltar barras, jefe móvil por arena, SÚPER 1,5/4/6 y guardado v4 -> docs/decisiones/007-niveles-largos-crouch-nado-y-jefe-movil.md
 - D-008: superficies universales de cuatro caras, Albufera nivelada, Aria física, cañón compartido y MP3 lineal/SFX sin clic -> docs/decisiones/008-fisica-universal-aria-y-audio.md
 - D-009: Aria se agarra con el solver compartido; seguimiento de talón y PAC con contactos reales sin veto del arco completo -> docs/decisiones/009-aria-talon-pac-y-barras.md
-- D-010: daño efectivo al Guardián carga +8 % por punto solo con SÚPER inactivo y tras el filtro único de fases -> docs/decisiones/010-super-por-dano-al-guardian.md
+- D-010: daño efectivo al Guardián carga SÚPER solo con SÚPER inactivo (tasa y perforación actualizadas en D-011) -> docs/decisiones/010-super-por-dano-al-guardian.md
+- D-011: Guardián 18 HP (reflejo 3, PAC 2/6 s, BUSCA 9 s), bossHit +10 % y ★ SÚPER perforante (2 HP) -> docs/decisiones/011-balance-guardian-y-super-perforante.md
 
 ## 4. Invariantes y verificación
 - Altura lógica 270 y ancho visible adaptado al aspecto del canvas; buffer 810 px de alto. Fullscreen móvil horizontal ocupa 100vw×100dvh sin deformar; suavizado high y anclaje subpíxel.
