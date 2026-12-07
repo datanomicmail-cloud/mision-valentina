@@ -12,7 +12,7 @@ export const config = {
   },
   finale: {
     eyebrow: "MISIÓN CUMPLIDA · LA SORPRESA ERA PARA TI",
-    title: "¡Feliz cumpleaños, Valentina!",
+    title: "¡Feliz cumpleaños, Valentina! ❤️",
     dedication:
       "Por todas las aventuras que nos quedan. Por las canciones a pleno pulmón, los saltos sin miedo y los caminos que siempre son mejores contigo. Esta vez la última caja guarda una noche para recordar.",
     signature: "Con todo mi amor. Y un lametón de Aria. ♡",
