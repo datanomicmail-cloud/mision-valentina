@@ -170,6 +170,28 @@ export function updateEnemies(world, dt) {
       )
         e.vx = 0;
       moveBody(e, world, dt);
+      // Guardia blindado: láser horizontal alto (entre pies−31 y pies−25) que se esquiva agachada.
+      if (
+        e.type === "shield" &&
+        e.fire <= 0 &&
+        e.facing === (center(p) > center(e) ? 1 : -1) &&
+        Math.abs(center(p) - center(e)) < 260 &&
+        Math.abs(p.y + p.h - e.y - e.h) < 24
+      ) {
+        world.bullets.push({
+          x: center(e) + e.facing * 12 - 8,
+          y: e.y + e.h - 31,
+          w: 16,
+          h: 6,
+          vx: e.facing * 150,
+          vy: 0,
+          laser: true,
+          owner: "enemy",
+          sourceId: e.id,
+          life: 3,
+        });
+        e.fire = 2.6;
+      }
       if ((e.type === "mortar" || e.type === "aquatic") && e.fire <= 0) {
         const mortar = e.type === "mortar";
         const water = world.level.waterZones.find(

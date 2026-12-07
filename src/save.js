@@ -1,6 +1,7 @@
 import { createLevel, levels } from "./levels.js";
 
-const key = "mision-valentina-save-v3";
+// Clave única v4: la geometría de los mundos cambió; los guardados v3 no se migran.
+const SAVE_KEY = "mision-valentina-save-v4";
 const boxIds = new Set(
   levels.flatMap((level) => level.boxes.map((box) => box.id)),
 );
@@ -15,7 +16,7 @@ const enemyIds = new Set(
 
 export function loadSave() {
   try {
-    const save = JSON.parse(localStorage.getItem(key));
+    const save = JSON.parse(localStorage.getItem(SAVE_KEY));
     if (
       !save ||
       !Number.isInteger(save.stage) ||
@@ -53,7 +54,7 @@ export function loadSave() {
 export function writeSave(game) {
   try {
     localStorage.setItem(
-      key,
+      SAVE_KEY,
       JSON.stringify({
         stage: game.world.level.stage,
         checkpoint: game.world.checkpoint,
@@ -73,7 +74,7 @@ export function writeSave(game) {
 
 export function clearSave() {
   try {
-    localStorage.removeItem(key);
+    localStorage.removeItem(SAVE_KEY);
     return true;
   } catch (error) {
     console.warn("No se pudo borrar la partida guardada.", error);

@@ -2,6 +2,7 @@ import { config } from "./config.js";
 import { totalBoxes } from "./levels.js";
 import { overlap } from "./physics.js";
 import { burst } from "./effects.js";
+import { gainSuper } from "./combat.js";
 
 export function accessOpen(world, object) {
   return (
@@ -25,7 +26,7 @@ export function updateCollectibles(w) {
     )
       continue;
     w.progress.collectedStars.add(star.id);
-    w.progress.superMeter = Math.min(100, w.progress.superMeter + 5);
+    gainSuper(w, config.superGain.star);
     burst(w, star.x + 5, star.y + 5, "#ffe996", 7);
     w.audio.sfx("star");
   }
@@ -33,6 +34,7 @@ export function updateCollectibles(w) {
 export function openBox(w, box) {
   if (!accessOpen(w, box) || w.progress.collected.has(box.id)) return;
   w.progress.collected.add(box.id);
+  gainSuper(w, config.superGain.box);
   const p = w.player;
   if (box.power === "heart") {
     p.hearts = Math.min(4, p.hearts + 1);

@@ -22,6 +22,9 @@ const spriteNames = [
   "enemy_toucan",
   "star_coin",
   "breakable_block",
+  "valentina_crouch",
+  "valentina_swim",
+  "aria_swim",
 ];
 const images = new Map();
 export async function loadAssets() {

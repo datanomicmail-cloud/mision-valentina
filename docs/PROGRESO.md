@@ -1,5 +1,9 @@
 # Progreso Reciente — mision-valentina (máx. 120 líneas · más reciente arriba)
 
+- 2026-12-07 · v4-jugabilidad-pro · Cinco mundos ×2 (6100–6300 px, 7 checkpoints, 164 enemigos) en `src/levels/*.js`; joystick 2D con ABAJO (agacharse/bucear/soltar barra), nado en el solver, guardia láser, Guardián móvil de 4 acciones, SÚPER 1,5/4/6 y 6 MP3 reales con canción final automática.
+  Retirados `exitX = width − 90`, hardcodes 3030/2780/242/3130 del jefe/meta, el clamp de barra, el resorte acuático, `Map<pointerId, action>`, los +5/+12 dispersos y la clave save-v3.
+  Chromium 1280×720 y táctil 844×390 DPR2: recorridos completos, crouch esquiva láser, buceo 108 px con caja sumergida, jefe vencido sin SÚPER; D-007 y evidencia en VALIDACION.
+
 - 2026-12-07 · fix-movil-y-flujo (corrección 1) · Culling de escenografía/plataformas/enemigos atado a `config.width` (en 844×390 ya se dibuja la terraza x=700); dock táctil en flujo bajo el canvas y joystick con knob.
   Retirados los límites fijos 495/530/540, el overlay absoluto de controles, el grid ≤740/≤480, la opacidad hover y las flechas ◀ ▶; la pausa ya no oculta el dock.
   Chromium 844×390 DPR2, 667×375, 390×844 y 1280×720: 0 px de solape, zona muerta y liberación con dos dedos; evidencia en VALIDACION.

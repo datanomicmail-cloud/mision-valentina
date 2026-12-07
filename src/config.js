@@ -1,7 +1,15 @@
 // Edita aquí el regalo y todos los textos de la pantalla final.
 export const config = {
   names: { player: "Valentina", dog: "Aria" },
-  stageAudioUrls: {}, // URLs MP3 explícitas por clave summer/lagoon/colombia/neon/stage/boss.
+  // Banda sonora MP3 por pista nominal; si una falla, esa pista vuelve al sintetizador.
+  stageAudioUrls: {
+    summer: "assets/audio/los-perros-inst.mp3",
+    lagoon: "assets/audio/la-salvacion-inst.mp3",
+    colombia: "assets/audio/coqueta-inst.mp3",
+    neon: "assets/audio/sound-of-silence-inst.mp3",
+    stage: "assets/audio/olivos-inst.mp3",
+    boss: "assets/audio/olivos-inst.mp3",
+  },
   finale: {
     eyebrow: "MISIÓN CUMPLIDA · LA SORPRESA ERA PARA TI",
     title: "¡Feliz cumpleaños, Valentina!",
@@ -16,10 +24,11 @@ export const config = {
     songTitle: "Señor Herrero",
     musicSubtitle: "La banda sonora de nuestra próxima misión.",
     musicButton: "ACTIVAR LA CELEBRACIÓN ♫",
+    pauseButton: "PAUSAR LA CELEBRACIÓN ❚❚",
     collectionSubtitle:
       "{count}/{total} cajas encontradas · La mejor recompensa es vivirlo contigo.",
     youtubeVideoId: "XdLmXLk5ItA",
-    localAudioUrl: "", // Opcional: 'assets/audio/senor-herrero.mp3'. No se busca si está vacío.
+    localAudioUrl: "assets/audio/senor-herrero.mp3", // Vacío: el botón abre el vídeo de YouTube.
     replayButton: "VOLVER A JUGAR ↻",
   },
   width: 480, // Ancho visible actualizado por Renderer.resize; altura/física estables.
@@ -42,4 +51,6 @@ export const config = {
     searchCooldown: 3,
   },
   powers: { triple: 10, turbo: 10, frenzy: 8 },
+  // Carga ★ SÚPER en % (precisión decimal interna; el HUD muestra el entero).
+  superGain: { star: 1.5, enemy: 4, box: 6 },
 };

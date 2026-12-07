@@ -52,7 +52,7 @@ export class Game {
         createEnemy(e.type, e.x, e.y, `stage-${index}-enemy-${i}`),
       ),
       tutorials,
-      boss: level.isFinalStage ? createBoss() : null,
+      boss: level.isFinalStage ? createBoss(level) : null,
       bossStarted: false,
       bullets: [],
       particles: [],
@@ -290,7 +290,7 @@ export class Game {
         clearSave();
         this.input.enabled = false;
         this.input.clear();
-        this.audio.fanfare();
+        this.audio.setTrack(null);
         this.onEvent("state", this.state);
       }
     }

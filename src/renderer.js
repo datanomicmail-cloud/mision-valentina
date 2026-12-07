@@ -6,7 +6,7 @@ import {
   drawWater,
   drawAtmosphere,
 } from "./scenery.js";
-import { center } from "./physics.js";
+import { aimY, center, clamp } from "./physics.js";
 
 export class Renderer {
   constructor(canvas) {
@@ -129,11 +129,12 @@ export class Renderer {
         chest.h,
       );
     } else {
+      const exitX = w.level.exitX;
       ctx.fillStyle = "#83ead1";
       ctx.font = "8px monospace";
       ctx.textAlign = "center";
-      ctx.fillText("SIGUE →", 3130, 200);
-      ctx.fillRect(3128, 209, 3, 33);
+      ctx.fillText("SIGUE →", exitX, 200);
+      ctx.fillRect(exitX - 2, 209, 3, 33);
     }
     for (const bullet of w.bullets) {
       ctx.save();
@@ -143,6 +144,18 @@ export class Renderer {
         : friendly
           ? "#ffdd8a"
           : "#ff8db8";
+      if (bullet.laser || bullet.wave) {
+        // Láser alto (agacharse) y onda rasante (saltar): franjas horizontales legibles.
+        const glow = bullet.laser ? "#ff5f8f" : "#ffce69";
+        ctx.fillStyle = friendly ? "#ffdd8a" : glow;
+        ctx.shadowColor = ctx.fillStyle;
+        ctx.shadowBlur = 8;
+        ctx.fillRect(bullet.x - Math.sign(bullet.vx) * 10, bullet.y, bullet.w + 10, bullet.h);
+        ctx.fillStyle = "#fff4f0";
+        ctx.fillRect(bullet.x, bullet.y + bullet.h / 2 - 1, bullet.w, 2);
+        ctx.restore();
+        continue;
+      }
       ctx.strokeStyle = color;
       ctx.shadowColor = color;
       ctx.shadowBlur = friendly ? 10 : 4;
@@ -227,7 +240,7 @@ export class Renderer {
     }
     if (p.shoot > 0.11) {
       const x = center(p) + p.facing * 17,
-        y = p.y + 14;
+        y = aimY(p);
       ctx.strokeStyle = "#fff3bf";
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -239,33 +252,44 @@ export class Renderer {
     }
     if (p.invulnerable > 0 && Math.floor(w.time * 16) % 2 === 0)
       ctx.globalAlpha = 0.45;
-    const moving = Math.abs(p.vx) > 8,
-      pose = p.hanging
+    const moving = Math.abs(p.vx) > 8;
+    if (p.swimming && !p.hanging) {
+      // Nado horizontal: inclinación suave según vy (bucear baja la cabeza, la brazada la sube).
+      ctx.save();
+      ctx.translate(center(p), p.y + p.h * 0.45 + Math.sin(w.time * 6) * 0.8);
+      ctx.rotate(clamp(p.vy / 260, -0.42, 0.42) * p.facing);
+      drawSprite(ctx, "valentina_swim", 0, 8.5, 17, p.facing, 1 + Math.sin(w.time * 9) * 0.03);
+      ctx.restore();
+    } else {
+      const pose = p.hanging
         ? "hang"
-        : !p.grounded
-          ? "jump"
-          : p.shoot > 0.08
-            ? "shoot"
-            : moving
-              ? "run"
-              : "idle";
-    const bob = p.grounded && moving ? Math.sin(w.time * 20) * 1.1 : 0,
-      squash = p.grounded && moving ? 1 + Math.sin(w.time * 20) * 0.025 : 1;
-    drawSprite(
-      ctx,
-      `valentina_${pose}`,
-      center(p),
-      p.y + p.h + bob,
-      38,
-      p.facing,
-      squash,
-    );
+        : p.crouching
+          ? "crouch"
+          : !p.grounded
+            ? "jump"
+            : p.shoot > 0.08
+              ? "shoot"
+              : moving
+                ? "run"
+                : "idle";
+      const bob = p.grounded && moving ? Math.sin(w.time * 20) * 1.1 : 0,
+        squash = p.grounded && moving ? 1 + Math.sin(w.time * 20) * 0.025 : 1;
+      drawSprite(
+        ctx,
+        `valentina_${pose}`,
+        center(p),
+        p.y + p.h + bob,
+        pose === "crouch" ? 22 : 38,
+        p.facing,
+        squash,
+      );
+    }
     ctx.globalAlpha = 1;
     if (p.heartShield) {
       ctx.strokeStyle = "#ff94b6";
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.ellipse(center(p), p.y + 17, 18, 24, 0, 0, Math.PI * 2);
+      ctx.ellipse(center(p), p.y + p.h / 2, 18, p.h * 0.7, 0, 0, Math.PI * 2);
       ctx.stroke();
     }
   }
@@ -294,6 +318,7 @@ export class Renderer {
       );
       ctx.fill();
     }
+    const paddling = a.swimming && a.mode === "follow" && a.scan === 0;
     const sprite =
       a.mode === "pac"
         ? "aria_pac"
@@ -301,15 +326,17 @@ export class Renderer {
           ? "aria_aupied"
           : a.scan > 0
             ? "aria_busca"
-            : w.progress.superTimer > 0
-              ? "aria_comet"
-              : "aria_run";
+            : paddling
+              ? "aria_swim"
+              : w.progress.superTimer > 0
+                ? "aria_comet"
+                : "aria_run";
     drawSprite(
       ctx,
       sprite,
       center(a),
-      a.y + a.h + (a.grounded ? Math.sin(w.time * 22) * 0.8 : 0),
-      a.scan > 0 ? 22 : 26,
+      a.y + a.h + (paddling ? 4 + Math.sin(w.time * 8) * 1.2 : a.grounded ? Math.sin(w.time * 22) * 0.8 : 0),
+      a.scan > 0 ? 22 : paddling ? 24 : 26,
       a.facing,
       1 + Math.sin(w.time * 20) * 0.025,
     );
@@ -364,6 +391,11 @@ export class Renderer {
           3,
         );
       }
+    }
+    if (e.type === "shield" && e.fire < 0.5 && e.active) {
+      // Aviso del láser alto: destello en el cañón a la altura del pecho.
+      ctx.fillStyle = Math.sin(w.time * 40) > 0 ? "#ff5f8f" : "#ffe0ea";
+      ctx.fillRect(center(e) + e.facing * 13 - 2, e.y - 1, 4, 4);
     }
     if ((e.type === "mortar" || e.type === "bomber") && e.fire < 0.8) {
       ctx.save();
@@ -421,21 +453,49 @@ export class Renderer {
   }
   drawBoss(w) {
     const b = w.boss,
-      ctx = this.ctx;
+      ctx = this.ctx,
+      arena = w.level.arena,
+      bottom = b.y + b.h;
+    // Límites de la Gran Arena: dos columnas de luz que solo confinan al Guardián.
+    for (const x of [arena.x, arena.x + arena.w]) {
+      const beam = ctx.createLinearGradient(0, arena.y - 150, 0, arena.y);
+      beam.addColorStop(0, "#ffce6900");
+      beam.addColorStop(1, w.bossStarted && !b.dead ? "#ffce6955" : "#ffce6922");
+      ctx.fillStyle = beam;
+      ctx.fillRect(x - 3, arena.y - 150, 6, 150);
+    }
     if (b.dead) {
       ctx.globalAlpha = 0.25;
-      drawSprite(ctx, "boss_guardian", center(b), 242, 60, -1, 0.7);
+      drawSprite(ctx, "boss_guardian", center(b), bottom, 60, b.facing, 0.7);
       ctx.globalAlpha = 1;
       return;
     }
+    const windup =
+      (b.action === "leap" && b.timer > 1.25) || (b.action === "dash" && b.timer > 0.6);
+    if (windup) {
+      // Aviso telegrafiado: halo parpadeante y sombra de destino del salto.
+      ctx.globalAlpha = 0.35 + Math.sin(w.time * 30) * 0.25;
+      ctx.fillStyle = b.action === "dash" ? "#ff5f8f" : "#ffce69";
+      ctx.beginPath();
+      ctx.ellipse(center(b), bottom - 2, 44, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+      if (b.action === "leap") {
+        ctx.fillRect(b.targetX, b.targetY - 3, b.w, 3);
+      } else {
+        ctx.fillRect(center(b) + b.facing * 40, bottom - 34, b.facing * 70, 3);
+      }
+      ctx.globalAlpha = 1;
+    }
     if (b.flash > 0) ctx.globalAlpha = 0.5;
+    const squash = windup && b.action === "leap" ? 0.9 : 1;
     drawSprite(
       ctx,
       "boss_guardian",
       center(b),
-      242 + Math.sin(w.time * 2),
+      bottom + (b.grounded ? Math.sin(w.time * 2) : 0),
       82,
-      -1,
+      b.facing,
+      squash,
     );
     ctx.globalAlpha = 1;
     if (b.phase === 1 || (b.phase === 2 && b.armor)) {
@@ -444,6 +504,13 @@ export class Renderer {
       ctx.beginPath();
       ctx.ellipse(center(b), b.y + 40, 40, 47, 0, 0, Math.PI * 2);
       ctx.stroke();
+    }
+    if (b.action === "stunned") {
+      ctx.fillStyle = "#ffce69";
+      ctx.font = "10px monospace";
+      ctx.textAlign = "center";
+      for (let i = 0; i < 3; i++)
+        ctx.fillText("✦", center(b) + Math.cos(w.time * 6 + i * 2.1) * 22, b.y - 6 + Math.sin(w.time * 6 + i * 2.1) * 4);
     }
     if (b.phase === 3 && b.revealed > 0) {
       ctx.fillStyle = "#83ead1";
@@ -468,7 +535,7 @@ export class Renderer {
     ctx.textAlign = "center";
     ctx.fillStyle = "#ffe6b3";
     ctx.fillText(
-      `GUARDIÁN · ${b.phase === 1 ? "AU PIED: REFLEJA" : b.phase === 2 ? "PAC: ROMPE CORAZA" : "BUSCA: REVELA NÚCLEO"}`,
+      `GUARDIÁN · ${b.phase === 1 ? "↓ AGÁCHATE · AU PIED REFLEJA" : b.phase === 2 ? "SALTA LA ONDA · PAC ROMPE CORAZA" : "BUSCA: REVELA NÚCLEO"}`,
       240,
       34,
     );

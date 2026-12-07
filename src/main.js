@@ -222,26 +222,26 @@ function hud(now) {
     "visible",
     now < toastUntil && game.state !== "FINALE",
   );
+  // La carga conserva decimales internos; el HUD solo muestra su parte entera.
   const progress = game.progress,
+    meter = Math.floor(progress.superMeter),
     ready = progress.superMeter === 100 && progress.superTimer === 0;
   $("super-fill").style.width =
     `${progress.superTimer > 0 ? progress.superTimer * 10 : progress.superMeter}%`;
   $("super-meter").setAttribute(
     "aria-valuenow",
-    String(
-      progress.superTimer > 0 ? progress.superTimer * 10 : progress.superMeter,
-    ),
+    String(progress.superTimer > 0 ? Math.ceil(progress.superTimer * 10) : meter),
   );
   $("super-meter").setAttribute(
     "aria-valuetext",
     progress.superTimer > 0
       ? `${Math.ceil(progress.superTimer)} segundos de Leyenda`
-      : `${progress.superMeter}% de carga`,
+      : `${meter}% de carga`,
   );
   $("super-label").textContent =
     progress.superTimer > 0
       ? `★ LEYENDA ${Math.ceil(progress.superTimer)}s`
-      : `★ SÚPER ${progress.superMeter}%`;
+      : `★ SÚPER ${meter}%`;
   $("super-button").classList.toggle("ready", ready);
   $("super-button").classList.toggle("legendary", progress.superTimer > 0);
   $("super-button").setAttribute("aria-disabled", String(!ready));
@@ -250,7 +250,7 @@ function hud(now) {
       ? `${Math.ceil(progress.superTimer)}s LEYENDA`
       : ready
         ? "¡ACTIVAR!"
-        : `${progress.superMeter}%`;
+        : `${meter}%`;
   const active = Object.entries(p.powers).filter(([, time]) => time > 0),
     names = { triple: "TRIPLE", turbo: "TURBO", frenzy: "ARIA FRENZY" };
   $("power-bars").replaceChildren(
