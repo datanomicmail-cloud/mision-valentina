@@ -6,6 +6,7 @@ import { Game } from "./game.js";
 import { Renderer } from "./renderer.js";
 import { showFinale } from "./finale.js";
 import { levels, totalBoxes } from "./levels.js";
+import { loadSave } from "./save.js";
 
 const $ = (id) => document.getElementById(id),
   audio = new Audio(),
@@ -44,9 +45,11 @@ function onEvent(type, value) {
     $("toast").classList.add("visible");
   }
   if (type === "pause") {
+    $("screen").classList.toggle("paused", value);
     $("pause-panel").hidden = !value;
     $("controls").hidden = value;
-    $("pause").textContent = value ? "▶" : "Ⅱ";
+    $("pause").textContent = "Ⅱ";
+    $("pause").setAttribute("aria-label", value ? "Continuar" : "Pausar");
     resetClock();
   }
   if (type === "stage") {
@@ -54,12 +57,17 @@ function onEvent(type, value) {
       `0${value + 1} · ${levels[value].name.toUpperCase()}`;
   }
   if (type === "state") {
+    $("screen").classList.remove("paused");
+    $("screen").classList.toggle("title-screen", value === "TITLE");
     const playing = ["PLAYING", "BOSS_DEFEAT"].includes(value);
     $("title").hidden = value !== "TITLE";
     $("hud").hidden = !playing;
     $("controls").hidden = !playing;
     $("transition").hidden = value !== "STAGE_CLEAR";
     $("pause-panel").hidden = true;
+    $("pause").textContent = "Ⅱ";
+    $("pause").setAttribute("aria-label", "Pausar");
+    if (value === "TITLE") updateTitle();
     if (value === "STAGE_CLEAR") {
       $("transition-title").textContent = `${game.world.level.name} ✓`;
       $("transition-copy").textContent =
@@ -84,6 +92,13 @@ function onEvent(type, value) {
 }
 // Exportación del motor real para inspección en DevTools; no hay otro estado de simulación.
 export const game = new Game(audio, input, onEvent);
+function updateTitle() {
+  const save = loadSave();
+  $("start").textContent = save
+    ? `CONTINUAR MISIÓN (Nivel ${save.stage + 1} · CP ${save.checkpoint + 1}) →`
+    : "PULSA START →";
+  $("new-game").hidden = !save;
+}
 const updateMute = () => {
   $("mute").textContent = audio.muted ? "SONIDO OFF" : "SONIDO ON";
   $("mute").setAttribute("aria-pressed", String(audio.muted));
@@ -94,8 +109,28 @@ const updateMute = () => {
 };
 $("start").addEventListener("click", () => {
   audio.unlock();
-  game.start();
+  const save = loadSave();
+  if (save) game.continueFromSave(save);
+  else game.start();
   $("start").blur();
+  resetClock();
+});
+$("new-game").addEventListener("click", (event) => {
+  event.currentTarget.blur();
+  audio.unlock();
+  game.start();
+  resetClock();
+});
+$("save-exit").addEventListener("click", () => game.saveAndReturnToTitle());
+$("restart-checkpoint").addEventListener("click", (event) => {
+  event.currentTarget.blur();
+  audio.unlock();
+  game.restartCheckpoint();
+});
+$("restart-game").addEventListener("click", (event) => {
+  event.currentTarget.blur();
+  audio.unlock();
+  game.start();
   resetClock();
 });
 $("pause").addEventListener("click", () => {
@@ -162,7 +197,7 @@ function hud(now) {
     `✦ ${String(game.collected.size).padStart(2, "0")}/${totalBoxes}`;
   $("toast").classList.toggle(
     "visible",
-    now < toastUntil && !game.paused && game.state !== "FINALE",
+    now < toastUntil && game.state !== "FINALE",
   );
   const progress = game.progress,
     ready = progress.superMeter === 100 && progress.superTimer === 0;
@@ -259,7 +294,7 @@ function frame(now) {
 try {
   const missing = await loadAssets();
   $("start").disabled = false;
-  $("start").textContent = "PULSA START →";
+  updateTitle();
   $("load-status").textContent = missing.length
     ? "Modo seguro de gráficos activo. La misión está lista."
     : `${totalBoxes} CAJAS · ${levels.length} MUNDOS · 1 GRAN SECRETO`;

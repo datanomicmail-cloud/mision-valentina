@@ -285,7 +285,7 @@ h1 i {
   top: 17%;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 4;
+  z-index: 6;
   max-width: 80%;
   background: #141322e8;
   border: 1px solid #ffcf6a66;
@@ -428,7 +428,9 @@ h1 i {
 #finale {
   overflow-y: auto;
   touch-action: pan-y;
-  background: radial-gradient(ellipse at top, #50402aeb, #141322f7 70%);
+  background:
+    linear-gradient(#10172b40, #10172b80),
+    url("assets/bg/bg_cac_valencia.jpg") center / cover;
   padding: 3% 6%;
   text-align: center;
   scrollbar-width: thin;
@@ -526,20 +528,6 @@ h1 i {
   font-size: clamp(9px, 1vw, 12px);
   margin-bottom: 2em;
 }
-.celebration {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-}
-.confetti {
-  position: absolute;
-  top: -10px;
-  width: 5px;
-  height: 10px;
-  background: var(--gold);
-  animation: fall linear infinite;
-}
 .finale-content {
   position: relative;
   z-index: 1;
@@ -561,11 +549,6 @@ h1 i {
   }
   100% {
     transform: translateX(60%);
-  }
-}
-@keyframes fall {
-  to {
-    transform: translate(50px, 110dvh) rotate(540deg);
   }
 }
 @media (hover: hover) and (min-width: 1100px) {
@@ -744,8 +727,7 @@ h1 i {
 }
 @media (prefers-reduced-motion: reduce) {
   .title-art img,
-  .vip,
-  .confetti {
+  .vip {
     animation: none;
   }
   .vip:after {
@@ -758,37 +740,6 @@ h1 i {
     display: none;
   }
 }
-.firework {
-  position: absolute;
-}
-.firework i {
-  position: absolute;
-  width: 3px;
-  height: 3px;
-  box-shadow: 0 0 8px currentColor;
-  animation: firework-burst 3.2s var(--delay) infinite both;
-}
-@keyframes firework-burst {
-  0%,
-  10% {
-    transform: translate(0, 0) scale(0.1);
-    opacity: 0;
-  }
-  15% {
-    opacity: 1;
-  }
-  55%,
-  100% {
-    transform: translate(var(--dx), var(--dy)) scale(0.2);
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .firework {
-    display: none;
-  }
-}
-
 #super-meter {
   position: absolute;
   top: 100%;
@@ -871,5 +822,56 @@ h1 i {
   #super-button.ready {
     animation: none;
     box-shadow: 0 0 12px #ffcf6a99;
+  }
+}
+
+.fireworks-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  pointer-events: none;
+}
+.finale-content > p,
+.finale-content > h2,
+.music p {
+  text-shadow:
+    0 2px 6px #060b19,
+    0 0 14px #060b19;
+}
+.pause-actions {
+  display: grid;
+  gap: 8px;
+  margin: 14px auto 0;
+  max-width: 390px;
+  font-size: clamp(9px, 1.1vw, 14px);
+}
+#screen.paused #toast,
+#screen.title-screen #toast {
+  top: auto;
+  bottom: 3%;
+}
+#new-game {
+  display: block;
+  margin-top: 10px;
+  font-size: clamp(9px, 1.1vw, 14px);
+}
+@media (max-height: 450px) and (orientation: landscape) {
+  #pause-panel .panel {
+    padding: 1%;
+  }
+  #pause-panel .panel h2 {
+    font-size: 22px;
+  }
+  #pause-panel .panel p {
+    margin: 7px 0;
+  }
+  .pause-actions {
+    gap: 5px;
+    margin-top: 7px;
+  }
+  .pause-actions button {
+    padding: 8px;
   }
 }

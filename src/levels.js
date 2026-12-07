@@ -65,9 +65,51 @@ export const levels = [
       { type: "hopper", x: 2560, y: 143 },
     ],
     gates: [
-      { id: "verano-patio", x: 835, waves: 4 },
-      { id: "verano-paseo", x: 1760, waves: 5 },
-      { id: "verano-plaza", x: 2650, waves: 6 },
+      {
+        id: "verano-patio",
+        x: 835,
+        waves: 4,
+        entries: {
+          ground: [
+            { x: 995, y: 213 },
+            { x: 790, y: 213 },
+          ],
+          air: [
+            { x: 995, y: 90 },
+            { x: 790, y: 90 },
+          ],
+        },
+      },
+      {
+        id: "verano-paseo",
+        x: 1760,
+        waves: 5,
+        entries: {
+          ground: [
+            { x: 1920, y: 213 },
+            { x: 1715, y: 213 },
+          ],
+          air: [
+            { x: 1920, y: 85 },
+            { x: 1715, y: 85 },
+          ],
+        },
+      },
+      {
+        id: "verano-plaza",
+        x: 2650,
+        waves: 6,
+        entries: {
+          ground: [
+            { x: 2810, y: 213 },
+            { x: 2605, y: 213 },
+          ],
+          air: [
+            { x: 2810, y: 90 },
+            { x: 2605, y: 90 },
+          ],
+        },
+      },
     ],
     tutorials: [
       {
@@ -109,7 +151,7 @@ export const levels = [
     trim: "#f2c583",
     accent: "#b3f6d4",
     width: 3200,
-    waveTypes: ["aquatic", "drone", "patrol", "mortar"],
+    waveTypes: ["eel", "drone", "aquatic", "mortar"],
     spawn: { x: 48, y: 208 },
     checkpoints: [
       { x: 48, y: 208 },
@@ -172,17 +214,74 @@ export const levels = [
     ],
     enemies: [
       { type: "aquatic", x: 640, y: 220 },
+      { type: "eel", x: 480, y: 230 },
       { type: "drone", x: 850, y: 88 },
       { type: "mortar", x: 1190, y: 159 },
       { type: "aquatic", x: 1420, y: 220 },
+      { type: "eel", x: 1630, y: 230 },
       { type: "bomber", x: 1840, y: 70 },
       { type: "aquatic", x: 2330, y: 219 },
+      { type: "eel", x: 2540, y: 230 },
       { type: "shield", x: 2710, y: 149 },
     ],
     gates: [
-      { id: "albufera-barca", x: 900, waves: 4 },
-      { id: "albufera-pesca", x: 1850, waves: 4 },
-      { id: "albufera-orilla", x: 2810, waves: 5 },
+      {
+        id: "albufera-barca",
+        x: 900,
+        waves: 4,
+        entries: {
+          ground: [
+            { x: 1060, y: 229 },
+            { x: 790, y: 229 },
+          ],
+          water: [
+            { x: 1060, y: 230 },
+            { x: 845, y: 230 },
+          ],
+          air: [
+            { x: 1060, y: 75 },
+            { x: 845, y: 75 },
+          ],
+        },
+      },
+      {
+        id: "albufera-pesca",
+        x: 1850,
+        waves: 4,
+        entries: {
+          ground: [
+            { x: 2010, y: 229 },
+            { x: 1770, y: 149 },
+          ],
+          water: [
+            { x: 2010, y: 230 },
+            { x: 1805, y: 230 },
+          ],
+          air: [
+            { x: 2010, y: 70 },
+            { x: 1805, y: 70 },
+          ],
+        },
+      },
+      {
+        id: "albufera-orilla",
+        x: 2810,
+        waves: 5,
+        entries: {
+          ground: [
+            { x: 2400, y: 229 },
+            { x: 2765, y: 149 },
+          ],
+          water: [
+            { x: 2400, y: 230 },
+            { x: 2765, y: 230 },
+          ],
+          air: [
+            { x: 2970, y: 75 },
+            { x: 2765, y: 75 },
+          ],
+        },
+      },
     ],
     tutorials: [
       {
@@ -207,7 +306,7 @@ export const levels = [
     trim: "#f0ca95",
     accent: "#ffdd61",
     width: 3200,
-    waveTypes: ["aquatic", "mortar", "shield", "bomber"],
+    waveTypes: ["toucan", "mortar", "shield", "bomber"],
     spawn: { x: 48, y: 130 },
     checkpoints: [
       { x: 48, y: 130 },
@@ -290,17 +389,62 @@ export const levels = [
     ],
     enemies: [
       { type: "patrol", x: 360, y: 135 },
+      { type: "toucan", x: 540, y: 50 },
       { type: "mortar", x: 730, y: 135 },
-      { type: "aquatic", x: 1170, y: 135 },
+      { type: "aquatic", x: 1230, y: 135 },
       { type: "bomber", x: 1570, y: 50 },
+      { type: "toucan", x: 1330, y: 55 },
       { type: "shield", x: 1890, y: 88 },
       { type: "hopper", x: 2420, y: 135 },
-      { type: "mortar", x: 2800, y: 135 },
+      { type: "toucan", x: 2260, y: 50 },
+      { type: "mortar", x: 3040, y: 135 },
     ],
     gates: [
-      { id: "colombia-plaza", x: 790, waves: 4 },
-      { id: "colombia-palmas", x: 1910, waves: 5 },
-      { id: "colombia-jardin", x: 2740, waves: 5 },
+      {
+        id: "colombia-plaza",
+        x: 790,
+        waves: 4,
+        entries: {
+          ground: [
+            { x: 380, y: 135 },
+            { x: 745, y: 135 },
+          ],
+          air: [
+            { x: 950, y: 45 },
+            { x: 745, y: 45 },
+          ],
+        },
+      },
+      {
+        id: "colombia-palmas",
+        x: 1910,
+        waves: 5,
+        entries: {
+          ground: [
+            { x: 1500, y: 135 },
+            { x: 1865, y: 135 },
+          ],
+          air: [
+            { x: 2070, y: 45 },
+            { x: 1865, y: 45 },
+          ],
+        },
+      },
+      {
+        id: "colombia-jardin",
+        x: 2740,
+        waves: 5,
+        entries: {
+          ground: [
+            { x: 2900, y: 135 },
+            { x: 2695, y: 135 },
+          ],
+          air: [
+            { x: 2900, y: 45 },
+            { x: 2695, y: 45 },
+          ],
+        },
+      },
     ],
     tutorials: [
       {
@@ -353,8 +497,8 @@ export const levels = [
       { id: "cine", x: 900, y: 220, w: 380, h: 62 },
       { id: "torre", x: 1390, y: 196, w: 340, h: 86 },
       { id: "club", x: 1820, y: 196, w: 420, h: 86 },
-      { id: "estacion", x: 2330, y: 222, w: 270, h: 60 },
-      { id: "salida", x: 2720, y: 242, w: 480, h: 40 },
+      { id: "estacion", x: 2330, y: 222, w: 420, h: 60 },
+      { id: "salida", x: 2750, y: 242, w: 450, h: 40 },
       { id: "cartel", x: 170, y: 195, w: 100, h: 9 },
       {
         id: "puente-neon",
@@ -410,9 +554,51 @@ export const levels = [
       { type: "hopper", x: 2750, y: 213 },
     ],
     gates: [
-      { id: "neon-cine", x: 1060, waves: 6 },
-      { id: "neon-club", x: 1990, waves: 6 },
-      { id: "neon-estacion", x: 2560, waves: 6 },
+      {
+        id: "neon-cine",
+        x: 1060,
+        waves: 6,
+        entries: {
+          ground: [
+            { x: 1220, y: 191 },
+            { x: 1015, y: 191 },
+          ],
+          air: [
+            { x: 1220, y: 80 },
+            { x: 1015, y: 80 },
+          ],
+        },
+      },
+      {
+        id: "neon-club",
+        x: 1990,
+        waves: 6,
+        entries: {
+          ground: [
+            { x: 2150, y: 167 },
+            { x: 1945, y: 167 },
+          ],
+          air: [
+            { x: 2150, y: 60 },
+            { x: 1945, y: 60 },
+          ],
+        },
+      },
+      {
+        id: "neon-estacion",
+        x: 2560,
+        waves: 6,
+        entries: {
+          ground: [
+            { x: 2720, y: 193 },
+            { x: 2515, y: 193 },
+          ],
+          air: [
+            { x: 2720, y: 75 },
+            { x: 2515, y: 75 },
+          ],
+        },
+      },
     ],
     tutorials: [],
   },
@@ -450,11 +636,11 @@ export const levels = [
     platforms: [
       // Pasarelas cada vez más altas; el último puente baja a una arena despejada.
       { id: "entrada-backstage", x: 0, y: 168, w: 450, h: 10 },
-      { id: "pasarela-cables", x: 510, y: 168, w: 310, h: 10 },
-      { id: "pasarela-focos", x: 890, y: 204, w: 400, h: 10 },
-      { id: "pasarela-tramoya", x: 1370, y: 184, w: 340, h: 10 },
-      { id: "pasarela-sonido", x: 1790, y: 166, w: 380, h: 10 },
-      { id: "pasarela-telon", x: 2250, y: 146, w: 350, h: 10 },
+      { id: "pasarela-cables", x: 510, y: 168, w: 410, h: 10 },
+      { id: "pasarela-focos", x: 920, y: 204, w: 370, h: 10 },
+      { id: "pasarela-tramoya", x: 1370, y: 184, w: 450, h: 10 },
+      { id: "pasarela-sonido", x: 1820, y: 166, w: 350, h: 10 },
+      { id: "pasarela-telon", x: 2250, y: 146, w: 470, h: 10 },
       {
         id: "atajo-escena",
         x: 450,
@@ -504,7 +690,6 @@ export const levels = [
       },
       { id: "foco-cenital", x: 2350, y: 96, w: 110, h: 10 },
       { id: "telon", x: 2510, y: 98, w: 90, h: 10 },
-      { id: "bajada-arena", x: 2600, y: 192, w: 120, h: 10 },
     ],
     boxes: [
       { id: "stage-5-box-1", x: 225, y: 106, power: "frenzy" },
@@ -522,20 +707,62 @@ export const levels = [
       { id: "stage-5-box-6", x: 2400, y: 74, power: "turbo" },
     ],
     enemies: [
-      { type: "patrol", x: 300, y: 213 },
+      { type: "patrol", x: 300, y: 139 },
       { type: "shield", x: 660, y: 146 },
-      { type: "bomber", x: 1080, y: 95 },
+      { type: "bomber", x: 1110, y: 95 },
       { type: "hopper", x: 1430, y: 155 },
       { type: "mortar", x: 1690, y: 76 },
-      { type: "drone", x: 1900, y: 64 },
+      { type: "drone", x: 2200, y: 64 },
       { type: "hopper", x: 2310, y: 117 },
       { type: "shield", x: 2500, y: 117 },
       { type: "drone", x: 2610, y: 88 },
     ],
     gates: [
-      { id: "escena-cables", x: 735, waves: 7 },
-      { id: "escena-tramoya", x: 1630, waves: 7 },
-      { id: "escena-telon", x: 2530, waves: 7 },
+      {
+        id: "escena-cables",
+        x: 735,
+        waves: 7,
+        entries: {
+          ground: [
+            { x: 895, y: 139 },
+            { x: 690, y: 139 },
+          ],
+          air: [
+            { x: 895, y: 50 },
+            { x: 690, y: 50 },
+          ],
+        },
+      },
+      {
+        id: "escena-tramoya",
+        x: 1630,
+        waves: 7,
+        entries: {
+          ground: [
+            { x: 1790, y: 155 },
+            { x: 1585, y: 155 },
+          ],
+          air: [
+            { x: 1790, y: 55 },
+            { x: 1585, y: 55 },
+          ],
+        },
+      },
+      {
+        id: "escena-telon",
+        x: 2530,
+        waves: 7,
+        entries: {
+          ground: [
+            { x: 2690, y: 117 },
+            { x: 2485, y: 117 },
+          ],
+          air: [
+            { x: 2690, y: 45 },
+            { x: 2485, y: 45 },
+          ],
+        },
+      },
     ],
     tutorials: [],
   },
@@ -585,6 +812,7 @@ export function createLevel(index) {
       cleared: false,
       wave: 0,
       wait: 0,
+      pending: [],
     });
   return level;
 }

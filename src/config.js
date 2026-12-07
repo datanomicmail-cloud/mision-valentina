@@ -1,6 +1,7 @@
 // Edita aquí el regalo y todos los textos de la pantalla final.
 export const config = {
   names: { player: "Valentina", dog: "Aria" },
+  stageAudioUrls: {}, // URLs MP3 explícitas por clave summer/lagoon/colombia/neon/stage/boss.
   finale: {
     eyebrow: "MISIÓN CUMPLIDA · LA SORPRESA ERA PARA TI",
     title: "¡Feliz cumpleaños, Valentina!",
@@ -9,7 +10,7 @@ export const config = {
     signature: "Con todo mi amor. Y un lametón de Aria. ♡",
     passLabel: "PASE VIP DORADO · UNA NUEVA AVENTURA",
     artist: "ARDE BOGOTÁ",
-    date: "25 / 26 de junio de 2027",
+    date: "Viernes 25 de junio de 2027",
     city: "Valencia",
     passFooter: "TÚ + YO · CANTAR HASTA QUEDARNOS SIN VOZ",
     songTitle: "Señor Herrero",

@@ -1,5 +1,13 @@
 import { config } from "./config.js";
 import { totalBoxes } from "./levels.js";
+import { startFireworks } from "./fireworks.js";
+let disposeFinale = null;
+
+export function closeFinale() {
+  disposeFinale?.();
+  disposeFinale = null;
+}
+
 function node(tag, text, className) {
   const element = document.createElement(tag);
   if (text) element.textContent = text;
@@ -8,27 +16,12 @@ function node(tag, text, className) {
 }
 
 export function showFinale(container, audio, onReplay, collected) {
+  closeFinale();
   const c = config.finale;
   container.replaceChildren();
   container.hidden = false;
-  const confetti = node("div", null, "celebration");
-  confetti.setAttribute("aria-hidden", "true");
-  for (let i = 0; i < 55; i++) {
-    const piece = node("i", null, "confetti");
-    piece.style.cssText = `left:${Math.random() * 100}%;background:${["#ffcf6a", "#83ead1", "#ff8baa", "#fff3db"][i % 4]};animation-duration:${3 + Math.random() * 4}s;animation-delay:${-Math.random() * 7}s`;
-    confetti.append(piece);
-  }
-  for (let fire = 0; fire < 4; fire++) {
-    const burst = node("div", null, "firework");
-    burst.style.cssText = `left:${15 + fire * 23}%;top:${20 + (fire % 2) * 28}%;--delay:${fire * 0.8}s`;
-    for (let ray = 0; ray < 14; ray++) {
-      const spark = node("i");
-      const angle = (ray / 14) * Math.PI * 2;
-      spark.style.cssText = `--dx:${Math.cos(angle) * 70}px;--dy:${Math.sin(angle) * 70}px;background:${fire % 2 ? "#83ead1" : "#ffcf6a"}`;
-      burst.append(spark);
-    }
-    confetti.append(burst);
-  }
+  const fireworks = node("canvas", null, "fireworks-canvas");
+  fireworks.setAttribute("aria-hidden", "true");
   const opening = node("div", null, "chest-opening");
   opening.setAttribute("aria-hidden", "true");
   for (let i = 0; i < collected; i++) {
@@ -65,6 +58,7 @@ export function showFinale(container, audio, onReplay, collected) {
     async () => {
       activate.disabled = true;
       await audio.unlock();
+      if (container.hidden || !content.isConnected) return;
       audio.fanfare();
       if (c.localAudioUrl) {
         const local = node("audio");
@@ -118,13 +112,19 @@ export function showFinale(container, audio, onReplay, collected) {
   replay.addEventListener(
     "click",
     () => {
-      container.replaceChildren();
-      container.hidden = true;
+      closeFinale();
       onReplay();
     },
     { once: true },
   );
   content.append(replay);
-  container.append(confetti, opening, content);
+  container.append(fireworks, opening, content);
+  const stopFireworks = startFireworks(fireworks);
+  disposeFinale = () => {
+    stopFireworks();
+    for (const media of container.querySelectorAll("audio")) media.pause();
+    container.replaceChildren();
+    container.hidden = true;
+  };
   container.scrollTop = 0;
 }

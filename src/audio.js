@@ -1,3 +1,82 @@
+import { config } from "./config.js";
+
+// Motivos instrumentales originales; cada paso es una corchea del tempo indicado.
+const arrangements = {
+  summer: {
+    bpm: 97,
+    lead: [
+      78,
+      81,
+      null,
+      83,
+      74,
+      null,
+      73,
+      81,
+      78,
+      null,
+      81,
+      83,
+      74,
+      73,
+      null,
+      73,
+    ],
+    chords: [
+      [42, 45, 49],
+      [42, 45, 49],
+      [38, 42, 45],
+      [37, 41, 44],
+    ],
+    voice: "sawtooth",
+  },
+  lagoon: {
+    bpm: 81,
+    lead: [71, 75, 78, 83, 78, 75, 73, 78, 80, 78, 75, 73, 71, 70, 66, 70],
+    chords: [
+      [47, 51, 54],
+      [44, 47, 51],
+      [40, 44, 47],
+      [42, 46, 49],
+    ],
+    voice: "triangle",
+  },
+  colombia: {
+    bpm: 180,
+    lead: [
+      74, 78, 81, 78, 76, 79, 81, 85, 79, 83, 86, 83, 78, 81, 86, 81, 76, 79,
+      85, 81,
+    ],
+    chords: [
+      [38, 42, 45],
+      [45, 49, 52, 55],
+      [43, 47, 50],
+      [47, 50, 54],
+      [45, 49, 52, 55],
+    ],
+    voice: "square",
+  },
+  neon: {
+    bpm: 120,
+    lead: [60, 67, 72, 70, 65, 67, 63, 58],
+    chords: [[36, 39, 43]],
+    voice: "triangle",
+  },
+  stage: {
+    bpm: 120,
+    lead: [60, 63, 67, 68, 65, 67, 70, 67],
+    chords: [[36, 39, 43]],
+    voice: "triangle",
+  },
+  boss: {
+    bpm: 158,
+    lead: [48, 51, 55, 56, 53, 51, 55, 58],
+    chords: [[36, 39, 43]],
+    voice: "triangle",
+  },
+};
+const frequency = (midi) => 440 * 2 ** ((midi - 69) / 12);
+
 export class Audio {
   constructor() {
     this.ctx = null;
@@ -24,6 +103,7 @@ export class Audio {
       }
       if (this.ctx.state === "suspended" && !this.paused)
         await this.ctx.resume();
+      this.syncStageAudio();
     } catch (error) {
       console.warn(
         "Audio no disponible; la misión continúa sin sonido.",
@@ -33,6 +113,7 @@ export class Audio {
   }
   toggle() {
     this.muted = !this.muted;
+    this.syncStageAudio();
     if (this.master)
       this.master.gain.setTargetAtTime(
         this.muted ? 0 : 0.18,
@@ -48,18 +129,58 @@ export class Audio {
   }
   setPaused(paused) {
     this.paused = paused;
+    this.syncStageAudio();
     if (this.ctx) {
       this.next = this.ctx.currentTime + 0.1;
       const request = paused ? this.ctx.suspend() : this.ctx.resume();
-      request.catch((error) =>
-        console.warn("No se pudo cambiar el estado del audio.", error),
-      );
+      request
+        .then(() => this.syncStageAudio())
+        .catch((error) =>
+          console.warn("No se pudo cambiar el estado del audio.", error),
+        );
     }
   }
   setTrack(track) {
+    if (this.media) {
+      this.media.pause();
+      this.media.removeAttribute("src");
+      this.media.load();
+      this.media = null;
+    }
     this.track = track;
     this.beat = 0;
     this.next = this.ctx ? this.ctx.currentTime + 0.1 : 0;
+    const url = config.stageAudioUrls[track];
+    if (url) {
+      const media = new window.Audio();
+      media.preload = "none";
+      media.loop = true;
+      media.src = url;
+      media.addEventListener("error", () => {
+        if (this.media !== media) return;
+        console.warn(`No se pudo reproducir la pista configurada: ${track}`);
+        this.media = null;
+      });
+      this.media = media;
+      this.syncStageAudio();
+    }
+  }
+  syncStageAudio() {
+    const media = this.media;
+    if (!media) return;
+    media.muted = this.muted;
+    if (this.paused || this.muted || !this.ctx || this.ctx.state !== "running")
+      media.pause();
+    else if (media.paused)
+      media.play().catch((error) => {
+        if (
+          this.media === media &&
+          !this.paused &&
+          !this.muted &&
+          error.name !== "AbortError"
+        )
+          console.warn("Pulsa un control para activar la pista local.", error);
+      });
   }
   tone(
     freq,
@@ -116,35 +237,56 @@ export class Audio {
       !this.ctx ||
       this.paused ||
       this.ctx.state !== "running" ||
+      this.media ||
       this.track === null
     )
       return;
     const t = this.ctx.currentTime;
     if (this.next < t) this.next = t + 0.02;
-    const motifs = {
-      summer: [261.63, 311.13, 392, 466.16, 392, 311.13, 349.23, 392],
-      neon: [261.63, 392, 523.25, 466.16, 349.23, 392, 311.13, 233.08],
-      stage: [261.63, 311.13, 392, 415.3, 349.23, 392, 466.16, 392],
-      boss: [130.81, 155.56, 196, 207.65, 174.61, 155.56, 196, 233.08],
-      lagoon: [293.66, 369.99, 440, 554.37, 493.88, 440, 369.99, 329.63],
-      colombia: [392, 493.88, 587.33, 659.25, 587.33, 493.88, 440, 369.99],
-    };
+    const arrangement = arrangements[this.track];
     while (this.next < t + 0.12) {
-      const notes = motifs[this.track],
-        n = notes[this.beat % notes.length],
-        delay = this.next - t;
-      this.tone(n, 0.13, "triangle", 0.17, delay);
-      if (this.beat % 2 === 0) this.tone(n / 2, 0.15, "square", 0.08, delay);
+      const step = this.beat % 8,
+        chord =
+          arrangement.chords[
+            Math.floor(this.beat / 8) % arrangement.chords.length
+          ],
+        note = arrangement.lead[this.beat % arrangement.lead.length],
+        delay = this.next - t,
+        interval = 60 / arrangement.bpm / 2;
+      if (note !== null) {
+        const n = frequency(note);
+        this.tone(
+          n,
+          interval * 0.75,
+          arrangement.voice,
+          this.track === "summer" ? 0.09 : 0.16,
+          delay,
+        );
+        if (this.legendary) this.tone(n * 2, 0.08, "sine", 0.1, delay);
+      }
+      if (step % 2 === 0) {
+        const bass =
+          chord[0] + (this.track === "colombia" && step === 4 ? 7 : 0);
+        this.tone(frequency(bass), interval * 1.1, "triangle", 0.32, delay);
+      }
+      if (this.track === "summer" && [0, 3, 6].includes(step))
+        for (const pitch of [chord[0] + 12, chord[0] + 19])
+          this.tone(frequency(pitch), 0.14, "sawtooth", 0.065, delay);
+      if (this.track === "lagoon")
+        this.tone(
+          frequency(chord[step % chord.length] + 12),
+          interval * 1.4,
+          "sine",
+          0.2,
+          delay,
+        );
+      if (this.track === "colombia" && step % 2 === 1)
+        for (const pitch of chord.slice(1))
+          this.tone(frequency(pitch + 12), 0.07, "triangle", 0.12, delay);
       if (this.beat % 4 === 0) this.tone(80, 0.12, "sine", 0.7, delay, 30);
-      if (this.legendary) this.tone(n * 2, 0.08, "sine", 0.1, delay);
+      if (step % 2 === 1) this.tone(1700, 0.025, "triangle", 0.08, delay, 420);
       this.beat++;
-      this.next += this.legendary
-        ? 0.16
-        : this.track === "boss"
-          ? 0.19
-          : this.track === "colombia"
-            ? 0.22
-            : 0.25;
+      this.next += interval;
     }
   }
   fanfare() {

@@ -86,6 +86,31 @@ export class Renderer {
           ctx.fillText(`OLEADA ${gate.wave}/${gate.waves}`, gate.x - 75, 80);
         }
       }
+    for (const gate of w.gates)
+      for (const entry of gate.pending) {
+        // Si la entrada está fuera de cámara, el aviso sigue visible en su borde.
+        const x = Math.max(
+          w.camera + 14,
+          Math.min(w.camera + 466, entry.x + entry.w / 2),
+        );
+        ctx.strokeStyle = Math.sin(t * 24) > 0 ? "#fff3b1" : "#8ff5e8";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(
+          x,
+          entry.y + 12,
+          12 + entry.timer * 12,
+          11,
+          0,
+          0,
+          Math.PI * 2,
+        );
+        ctx.stroke();
+        ctx.fillStyle = "#fff3b1";
+        ctx.font = "bold 12px monospace";
+        ctx.textAlign = "center";
+        ctx.fillText("!", x, entry.y + 16);
+      }
     for (const box of w.boxes)
       if (!w.progress.collected.has(box.id)) {
         if (!box.hidden || box.revealed) {
@@ -335,6 +360,35 @@ export class Renderer {
     if (e.x < w.camera - 50 || e.x > w.camera + 530) return;
     if (e.flash > 0) ctx.globalAlpha = 0.5;
     const sprite = `enemy_${e.type === "hopper" ? "patrol" : e.type}`;
+    if (
+      (e.type === "eel" && ["charge", "shock"].includes(e.phase)) ||
+      (e.type === "toucan" && e.phase === "telegraph")
+    ) {
+      ctx.strokeStyle = Math.sin(w.time * 28) > 0 ? "#9ef7ed" : "#ffdc7e";
+      ctx.fillStyle = e.phase === "shock" ? "#9ef7ed44" : "#ffdc7e22";
+      ctx.lineWidth = e.phase === "shock" ? 2 : 1;
+      ctx.beginPath();
+      ctx.ellipse(
+        center(e),
+        e.y + e.h / 2,
+        e.phase === "shock" ? 42 : 24,
+        15,
+        0,
+        0,
+        Math.PI * 2,
+      );
+      ctx.fill();
+      ctx.stroke();
+      for (let i = 0; i < 5; i++) {
+        const angle = w.time * 9 + (i * Math.PI * 2) / 5;
+        ctx.fillRect(
+          center(e) + Math.cos(angle) * 23,
+          e.y + 8 + Math.sin(angle) * 14,
+          3,
+          3,
+        );
+      }
+    }
     if ((e.type === "mortar" || e.type === "bomber") && e.fire < 0.8) {
       ctx.save();
       ctx.strokeStyle = "#ffba9977";
@@ -358,7 +412,15 @@ export class Renderer {
       sprite,
       center(e),
       e.y + e.h,
-      e.type === "drone" ? 21 : e.type === "shield" ? 34 : 30,
+      e.type === "eel"
+        ? 24
+        : e.type === "toucan"
+          ? 28
+          : e.type === "drone"
+            ? 21
+            : e.type === "shield"
+              ? 34
+              : 30,
       e.facing,
       e.grounded ? 1 + Math.sin(w.time * 10 + e.x) * 0.02 : 1,
     );

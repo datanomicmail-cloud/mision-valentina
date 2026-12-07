@@ -36,7 +36,12 @@ export class Input {
     };
     window.addEventListener("keydown", (e) => {
       const action = keys[e.code];
-      if (!action || e.target.closest("button, a, input, iframe")) return;
+      if (
+        !action ||
+        e.target.closest("input, textarea, iframe, [contenteditable=true]")
+      )
+        return;
+      if (action !== "pause" && e.target.closest("button, a")) return;
       e.preventDefault();
       if (e.repeat) return;
       onGesture();

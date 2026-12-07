@@ -1,5 +1,31 @@
-import { activePlatform, center } from "./physics.js";
+import { activePlatform, center, overlap } from "./physics.js";
 import { burst, impact } from "./effects.js";
+
+export function contactEnemy(world, enemy) {
+  const p = world.player;
+  if (
+    enemy.type === "eel" &&
+    enemy.phase === "shock" &&
+    overlap(p, {
+      x: enemy.x - 25,
+      y: enemy.y - 5,
+      w: enemy.w + 50,
+      h: enemy.h + 10,
+    })
+  )
+    hurtPlayer(world);
+  if (!overlap(p, enemy)) return;
+  if (
+    p.vy > 30 &&
+    p.previousBottom < enemy.y + 12 &&
+    !["drone", "bomber", "eel", "toucan"].includes(enemy.type) &&
+    !enemy.armored
+  ) {
+    hitEnemy(world, enemy, 3, "stomp");
+    p.vy = -200;
+    world.audio.sfx("pac");
+  } else hurtPlayer(world);
+}
 
 export function hurtPlayer(world, amount = 1) {
   const p = world.player;

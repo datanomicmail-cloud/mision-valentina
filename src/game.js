@@ -12,6 +12,11 @@ import { burst, impact } from "./effects.js";
 import { updateBullets } from "./projectiles.js";
 import { updateCollectibles } from "./collectibles.js";
 import { createBoss, updateBoss } from "./boss.js";
+import { clearSave, writeSave } from "./save.js";
+
+// Reaparecer o continuar nunca deja enemigos a quemarropa: se retiran los que están a menos de 160 px.
+const clearOfSpawn = (enemies, player) =>
+  enemies.filter((e) => Math.abs(center(e) - center(player)) >= 160);
 
 export class Game {
   constructor(audio, input, onEvent) {
@@ -68,6 +73,7 @@ export class Game {
     this.onEvent("stage", index);
   }
   start() {
+    clearSave();
     this.collected.clear();
     this.progress.collectedStars.clear();
     this.progress.rewardedEnemies.clear();
@@ -87,6 +93,63 @@ export class Game {
       4,
     ]);
   }
+  continueFromSave(save) {
+    this.loadStage(save.stage);
+    this.progress.collected = new Set(save.collectedBoxes);
+    this.progress.collectedStars = new Set(save.collectedStars);
+    this.progress.rewardedEnemies = new Set(save.rewardedEnemies);
+    this.progress.superMeter = save.superMeter;
+    this.progress.superTimer = 0;
+    this.audio.legendary = false;
+    const w = this.world,
+      spawn = w.level.checkpoints[save.checkpoint];
+    for (const gate of w.gates) if (gate.x < spawn.x) gate.cleared = true;
+    w.player = createPlayer(spawn);
+    w.aria = createAria(w.player);
+    w.enemies = clearOfSpawn(w.enemies, w.player);
+    w.camera = clamp(spawn.x - 135, 0, w.level.width - config.width);
+    this.captureCheckpoint(save.checkpoint, false);
+    w.player.invulnerable = 1.6;
+    this.state = "PLAYING";
+    this.paused = false;
+    this.retryCount = 0;
+    this.input.enabled = true;
+    this.input.clear();
+    this.audio.setPaused(false);
+    this.onEvent("state", this.state);
+  }
+  saveProgress() {
+    if (!writeSave(this)) {
+      this.world.message(
+        "No se pudo guardar. El almacenamiento del navegador no está disponible.",
+        5,
+      );
+      return false;
+    }
+    this.world.message("✦ Checkpoint guardado", 2);
+    return true;
+  }
+  saveAndReturnToTitle() {
+    if (
+      !this.paused ||
+      !["PLAYING", "BOSS_DEFEAT"].includes(this.state) ||
+      !this.saveProgress()
+    )
+      return;
+    this.state = "TITLE";
+    this.paused = false;
+    this.input.enabled = false;
+    this.input.clear();
+    this.audio.setPaused(true);
+    this.onEvent("state", this.state);
+  }
+  restartCheckpoint() {
+    if (!this.paused) return;
+    this.respawn();
+    this.state = "PLAYING";
+    this.onEvent("state", this.state);
+    this.togglePause(false);
+  }
   togglePause(force) {
     if (!["PLAYING", "BOSS_DEFEAT"].includes(this.state)) return;
     this.paused = force ?? !this.paused;
@@ -103,8 +166,9 @@ export class Game {
     this.input.clear();
     this.onEvent("state", this.state);
     this.world.message(this.world.level.subtitle, 4);
+    this.saveProgress();
   }
-  captureCheckpoint(index) {
+  captureCheckpoint(index, persist = true) {
     const w = this.world,
       spawn = w.level.checkpoints[index],
       player = createPlayer(spawn);
@@ -125,12 +189,13 @@ export class Game {
       w.player.hearts = 4;
       w.audio.sfx("checkpoint");
       burst(w, spawn.x, spawn.y + player.h - 12, "#83ead1", 18);
-      this.onEvent("message", ["Checkpoint · 4 corazones. ¡Juntas otra vez!"]);
+      if (persist && this.state === "PLAYING") this.saveProgress();
     }
   }
   respawn() {
     // Un reemplazo sin estados intermedios; las cajas recogidas sobreviven por ID.
     const saved = structuredClone(this.checkpoint);
+    saved.enemies = clearOfSpawn(saved.enemies, saved.player);
     Object.assign(this.world, saved, {
       bullets: [],
       particles: [],
@@ -231,6 +296,7 @@ export class Game {
         this.onEvent("state", this.state);
       } else if (w.boss.dead && overlap(p, w.level.masterChest)) {
         this.state = "FINALE";
+        clearSave();
         this.input.enabled = false;
         this.input.clear();
         this.audio.fanfare();
@@ -250,8 +316,30 @@ export class Game {
       }
       p.x = Math.min(p.x, gate.x - p.w - 3);
       if (!gate.active) break;
+      for (const pending of gate.pending) {
+        pending.timer -= dt;
+        if (pending.timer > 0) continue;
+        const distance = Math.abs(pending.x + pending.w / 2 - center(p));
+        if (distance < 180) {
+          const entry = this.gateEntry(gate, pending.type);
+          Object.assign(pending, entry, { timer: 0.65 });
+          continue;
+        }
+        const enemy = createEnemy(
+          pending.type,
+          pending.x,
+          pending.y,
+          pending.id,
+        );
+        enemy.gateId = gate.id;
+        enemy.active = true;
+        w.enemies.push(enemy);
+        pending.spawned = true;
+        burst(w, enemy.x, enemy.y, "#9b8cb1", 5);
+      }
+      gate.pending = gate.pending.filter((entry) => !entry.spawned);
       const alive = w.enemies.some((e) => !e.dead && e.gateId === gate.id);
-      if (!alive) {
+      if (!alive && !gate.pending.length) {
         gate.wait -= dt;
         if (gate.wait <= 0) {
           if (gate.wave >= gate.waves) {
@@ -268,20 +356,37 @@ export class Game {
             (gate.wave % 2) + 3,
           );
           types.forEach((type, i) => {
-            const e = createEnemy(
+            gate.pending.push({
+              id: `${gate.id}-wave-${gate.wave}-enemy-${i}`,
               type,
-              gate.x - 115 + i * 42,
-              // Los refuerzos caen sobre el suelo/azotea usando el solver compartido.
-              ["drone", "bomber"].includes(type) ? 70 : 60,
-              `${gate.id}-wave-${gate.wave}-enemy-${i}`,
-            );
-            e.gateId = gate.id;
-            w.enemies.push(e);
-            burst(w, e.x, e.y, "#9b8cb1", 5);
+              ...this.gateEntry(gate, type),
+              timer: 0.65,
+            });
           });
         }
       }
       break;
     }
+  }
+  gateEntry(gate, type) {
+    // La entrada segura (≥180 px) más cercana a Valentina: el refuerzo entra pronto en cámara.
+    const medium =
+      type === "eel"
+        ? "water"
+        : ["drone", "bomber", "toucan"].includes(type)
+          ? "air"
+          : "ground";
+    const w = medium === "air" ? 31 : type === "eel" ? 34 : 25,
+      player = center(this.world.player);
+    const entries = gate.entries[medium]
+      .map((entry) => ({ ...entry, w }))
+      .sort(
+        (a, b) =>
+          Math.abs(a.x + w / 2 - player) - Math.abs(b.x + w / 2 - player),
+      );
+    return (
+      entries.find((entry) => Math.abs(entry.x + w / 2 - player) >= 180) ??
+      entries.at(-1)
+    );
   }
 }

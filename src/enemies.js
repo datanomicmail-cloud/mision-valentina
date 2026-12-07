@@ -1,16 +1,16 @@
-import { activePlatform, center, clamp, moveBody, overlap } from "./physics.js";
+import { activePlatform, center, clamp, moveBody } from "./physics.js";
 import { burst } from "./effects.js";
-import { hitEnemy, hurtPlayer } from "./combat.js";
+import { contactEnemy } from "./combat.js";
 
 export function createEnemy(type, x, y, id) {
-  const airborne = type === "drone" || type === "bomber";
+  const airborne = ["drone", "bomber", "toucan"].includes(type);
   return {
     id,
     type,
     x,
     y,
-    w: airborne ? 31 : 25,
-    h: airborne ? 20 : 29,
+    w: airborne ? 31 : type === "eel" ? 34 : 25,
+    h: airborne ? 20 : type === "eel" ? 16 : 29,
     vx: 0,
     vy: 0,
     homeX: x,
@@ -24,15 +24,34 @@ export function createEnemy(type, x, y, id) {
     hop: 0.8,
     dead: false,
     flash: 0,
+    active: false,
+    age: 0,
+    phase: "patrol",
+    phaseTime: 0,
   };
 }
 export function updateEnemies(world, dt) {
   const p = world.player;
   for (const e of world.enemies) {
-    if (e.dead || Math.abs(e.x - p.x) > 540) continue;
+    if (
+      e.dead ||
+      (!e.active && (e.x + e.w < world.camera - 60 || e.x > world.camera + 520))
+    )
+      continue;
+    e.active = true;
     e.stun = Math.max(0, e.stun - dt);
     e.flash = Math.max(0, e.flash - dt);
     if (e.stun > 0) continue;
+    if (e.gateId) {
+      // Los refuerzos marchan hacia la posición de combate; nunca quedan atados a su entrada.
+      const gate = world.gates.find((g) => g.id === e.gateId);
+      const target = clamp(
+        center(p) - e.w / 2,
+        gate.x - 360,
+        gate.x - 40 - e.w,
+      );
+      e.homeX += clamp(target - e.homeX, -60 * dt, 60 * dt);
+    }
     const facing = center(p) > center(e) ? 1 : -1;
     if (e.type === "shield" && facing !== e.facing) {
       e.turn -= dt;
@@ -45,9 +64,72 @@ export function updateEnemies(world, dt) {
       e.turn = 0.8;
     }
     e.fire -= dt;
-    if (e.type === "drone" || e.type === "bomber") {
-      e.y = e.homeY + Math.sin(world.time * 2 + e.homeX) * 14;
-      e.x = e.homeX + Math.sin(world.time * 0.8 + e.homeX) * 80;
+    if (e.phase === "patrol") e.age += dt;
+    if (e.type === "eel") {
+      const water = world.level.waterZones.find(
+        (zone) => e.homeX >= zone.x && e.homeX + e.w <= zone.x + zone.w,
+      );
+      if (!water) throw new Error(`Anguila fuera del agua: ${e.id}`);
+      e.phaseTime += dt;
+      if (e.phase === "patrol") {
+        e.x = clamp(
+          e.homeX + Math.sin(e.age * 1.3) * 65,
+          water.x,
+          water.x + water.w - e.w,
+        );
+        e.y = clamp(
+          e.homeY + Math.sin(e.age * 2.5) * 7,
+          water.y + 10,
+          water.y + water.h - e.h,
+        );
+        if (e.fire <= 0) {
+          e.phase = "charge";
+          e.phaseTime = 0;
+        }
+      } else if (e.phase === "charge" && e.phaseTime >= 0.7) {
+        e.phase = "shock";
+        e.phaseTime = 0;
+        burst(world, center(e), e.y + 8, "#9ef7ed", 12);
+      } else if (e.phase === "shock" && e.phaseTime >= 0.45) {
+        e.phase = "patrol";
+        e.fire = 2.8;
+      }
+    } else if (e.type === "toucan") {
+      e.phaseTime += dt;
+      if (e.phase === "patrol") {
+        e.x = e.homeX + Math.sin(e.age * 0.8) * 35;
+        e.y = e.homeY + Math.sin(e.age * 2) * 8;
+        if (e.fire <= 0) {
+          e.phase = "telegraph";
+          e.phaseTime = 0;
+        }
+      } else if (e.phase === "telegraph" && e.phaseTime >= 0.55) {
+        e.phase = "swoop";
+        e.phaseTime = 0;
+        e.swoopX = e.x;
+        e.swoopY = e.y;
+        e.swoopDirection = e.facing;
+        e.swoopDepth = clamp(p.y + 5 - e.y, 65, 160);
+      } else if (e.phase === "swoop") {
+        const t = Math.min(1, e.phaseTime / 1.25);
+        e.x = clamp(
+          e.swoopX + e.swoopDirection * 190 * t,
+          0,
+          world.level.width - e.w,
+        );
+        e.y = e.swoopY + Math.sin(Math.PI * t) * e.swoopDepth;
+        e.facing = e.swoopDirection;
+        if (t === 1) {
+          e.homeX = e.x;
+          e.homeY = e.y;
+          e.age = 0;
+          e.phase = "patrol";
+          e.fire = 2.4;
+        }
+      }
+    } else if (e.type === "drone" || e.type === "bomber") {
+      e.y = e.homeY + Math.sin(e.age * 2) * 14;
+      e.x = e.homeX + Math.sin(e.age * 0.8) * 80;
       if (e.fire <= 0 && Math.abs(e.x - p.x) < 350) {
         const angle = Math.atan2(p.y + 15 - e.y, center(p) - center(e));
         const bomber = e.type === "bomber";
@@ -70,8 +152,7 @@ export function updateEnemies(world, dt) {
     } else {
       e.vx =
         e.type === "mortar" ? 0 : e.facing * (e.type === "shield" ? 17 : 26);
-      if (e.type !== "mortar" && Math.abs(e.x - e.homeX) > 110)
-        e.vx = (e.homeX - e.x) * 0.6;
+      if (Math.abs(e.x - e.homeX) > 110) e.vx = (e.homeX - e.x) * 0.6;
       if (e.type === "hopper" || e.type === "aquatic") {
         e.hop -= dt;
         if (e.hop <= 0 && (e.grounded || e.swimming)) {
@@ -84,8 +165,10 @@ export function updateEnemies(world, dt) {
           }
         }
       }
+      // Solo las patrullas se detienen en los bordes; los refuerzos bajan hacia la arena.
       const foot = e.x + (e.vx > 0 ? e.w + 5 : -5);
       if (
+        !e.gateId &&
         e.grounded &&
         !world.platforms.some(
           (s) =>
@@ -134,17 +217,6 @@ export function updateEnemies(world, dt) {
       e.dead = true;
       continue;
     }
-    if (overlap(p, e)) {
-      if (
-        p.vy > 30 &&
-        p.previousBottom < e.y + 12 &&
-        !["drone", "bomber"].includes(e.type) &&
-        !e.armored
-      ) {
-        hitEnemy(world, e, 3, "stomp");
-        p.vy = -200;
-        world.audio.sfx("pac");
-      } else hurtPlayer(world);
-    }
+    contactEnemy(world, e);
   }
 }
