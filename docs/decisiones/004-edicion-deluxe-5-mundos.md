@@ -1,6 +1,6 @@
 # D-004 — Edición Deluxe: cinco mundos y progreso persistente
 
-- **Estado:** vigente (reenganche, «sin botón de descenso» y carga +5/+12 sustituidos por D-007)
+- **Estado:** vigente (reenganche, «sin botón de descenso» y carga +5/+12 sustituidos por D-007; colisiones/agua por D-008)
 - **Fecha:** 2026-12-07
 
 ## 1. Problema / medida real
@@ -10,9 +10,9 @@
 
 ## 2. Decisión e invariantes
 - Cinco recorridos propios en `levels.js`: Verano, Albufera, Colombia, Neón y Escenario; 30 cajas y estrellas con ID estable.
-- Mantener un mundo y solver: sólidos resueltos por ejes, otras plataformas unidireccionales; `activePlatform` también gobierna transporte, bordes y disparos.
+- Mantener un mundo y solver: superficies resueltas por ejes (D-008 elimina las unidireccionales); `activePlatform` también gobierna transporte, bordes y disparos.
 - Una pulsación de salto por paso, con precedencia excluyente agarre > nado > suelo/aire; reenganche bloqueado 0,25 s y sin nuevo botón de descenso.
-- Agua/cavernas dentro de 270 px, fondo seguro, muelles atravesables y trampolines de salida; los muros se rompen con dos rayos o un PAC.
+- Agua/cavernas dentro de 270 px, fondo seguro, muelles de cuatro caras y pozos sobre trampolines de salida (D-008); los muros se rompen con dos rayos o un PAC.
 - `requiresBlockId` gobierna premios incluso cuando BUSCA ya reveló la caja.
 - `Game.progress` queda fuera del snapshot: cajas, estrellas, bajas premiadas y carga/tiempo SÚPER nunca retroceden con una muerte; replay limpia todo.
 - Bajas de enemigos precolocados tienen ID determinista; estrella +5, baja +12 y tope 100. SÚPER dura 10 s sin pausar su duración durante hitstop.

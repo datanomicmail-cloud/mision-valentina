@@ -2,11 +2,10 @@ import { config } from "./config.js";
 import { createLevel } from "./levels.js";
 import { center, clamp, overlap, updatePlatforms } from "./physics.js";
 import {
-  createAria,
   createPlayer,
-  updateAria,
   updatePlayer,
 } from "./entities.js";
+import { createAria, updateAria } from "./aria.js";
 import { createEnemy, updateEnemies } from "./enemies.js";
 import { burst, impact } from "./effects.js";
 import { updateBullets } from "./projectiles.js";

@@ -257,7 +257,7 @@ export function drawPlatform(ctx, w, p) {
         ctx.fillStyle = "#f6d69a";
         ctx.fillRect(x + 4, p.y + 4, 1, 1);
       }
-      for (let x = p.x + 12; x < p.x + p.w; x += 65) {
+      for (let x = p.x + 12; !p.boat && x < p.x + p.w; x += 65) {
         ctx.fillStyle = "#573b3e";
         ctx.fillRect(x, p.y + p.h, 5, 270 - p.y);
         ctx.fillStyle = "#a57d5f";
@@ -332,6 +332,10 @@ export function drawPlatform(ctx, w, p) {
 
 export function drawWater(ctx, w, foreground = false) {
   for (const water of w.level.waterZones) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(water.x, water.y, water.w, water.h);
+    ctx.clip();
     if (!foreground) {
       const fill = ctx.createLinearGradient(0, water.y, 0, water.y + water.h);
       fill.addColorStop(0, "#74b9aa70");
@@ -361,6 +365,7 @@ export function drawWater(ctx, w, foreground = false) {
         ctx.fillRect(x, y, 4 + Math.sin(w.time * 2 + i) * 3, 0.6);
       }
     }
+    ctx.restore();
   }
 }
 

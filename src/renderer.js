@@ -6,7 +6,7 @@ import {
   drawWater,
   drawAtmosphere,
 } from "./scenery.js";
-import { aimY, center, clamp } from "./physics.js";
+import { muzzlePos, waterAt, center, clamp } from "./physics.js";
 
 export class Renderer {
   constructor(canvas) {
@@ -239,8 +239,7 @@ export class Renderer {
       ctx.fillRect(p.x - 35, p.y - 25, 90, 90);
     }
     if (p.shoot > 0.11) {
-      const x = center(p) + p.facing * 17,
-        y = aimY(p);
+      const { x, y } = muzzlePos(p);
       ctx.strokeStyle = "#fff3bf";
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -262,7 +261,9 @@ export class Renderer {
       ctx.restore();
     } else {
       const pose = p.hanging
-        ? "hang"
+        ? p.hangShoot > 0
+          ? "hang_shoot"
+          : "hang"
         : p.crouching
           ? "crouch"
           : !p.grounded
@@ -318,7 +319,7 @@ export class Renderer {
       );
       ctx.fill();
     }
-    const paddling = a.swimming && a.mode === "follow" && a.scan === 0;
+    const paddling = a.swimming;
     const sprite =
       a.mode === "pac"
         ? "aria_pac"
@@ -331,15 +332,31 @@ export class Renderer {
               : w.progress.superTimer > 0
                 ? "aria_comet"
                 : "aria_run";
-    drawSprite(
-      ctx,
-      sprite,
-      center(a),
-      a.y + a.h + (paddling ? 4 + Math.sin(w.time * 8) * 1.2 : a.grounded ? Math.sin(w.time * 22) * 0.8 : 0),
-      a.scan > 0 ? 22 : paddling ? 24 : 26,
-      a.facing,
-      1 + Math.sin(w.time * 20) * 0.025,
-    );
+    if (paddling) {
+      const water = waterAt(a, w),
+        surface = water && !a.dive && a.y < water.y + 5;
+      const stroke = Math.sin(w.time * 14);
+      ctx.save();
+      ctx.translate(center(a), a.y + a.h - (surface ? 4 : 1));
+      ctx.rotate(a.facing * (surface ? stroke * 0.045 : clamp(a.vy / 280, -0.3, 0.3)));
+      drawSprite(ctx, "aria_swim", 0, stroke * 0.7, 24, a.facing);
+      ctx.restore();
+      if (surface) {
+        ctx.strokeStyle = "#d6fbf699";
+        ctx.lineWidth = 0.8;
+        for (let i = 0; i < 3; i++) {
+          ctx.beginPath();
+          ctx.ellipse(center(a) - a.facing * (15 + i * 6), water.y + 2 + i, 5 + i * 2, 1.5, 0, 0, Math.PI);
+          ctx.stroke();
+        }
+      }
+    } else
+      drawSprite(
+        ctx, sprite, center(a),
+        a.y + a.h + (a.grounded ? Math.sin(w.time * 22) * 0.8 : 0),
+        a.scan > 0 ? 22 : 26, a.facing,
+        1 + Math.sin(w.time * 20) * 0.025,
+      );
     if (a.scan > 0) {
       ctx.globalAlpha = a.scan;
       ctx.strokeStyle = "#83ead1";

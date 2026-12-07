@@ -15,7 +15,6 @@ export function updateBullets(w, dt) {
     for (const block of w.platforms) {
       if (
         b.life <= 0 ||
-        !block.solid ||
         !activePlatform(block) ||
         !overlap(b, block) ||
         b.hitIds?.has(block.id)
