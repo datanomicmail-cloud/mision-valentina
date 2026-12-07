@@ -10,7 +10,7 @@ export const config = {
     signature: "Con todo mi amor. Y un lametón de Aria. ♡",
     passLabel: "PASE VIP DORADO · UNA NUEVA AVENTURA",
     artist: "ARDE BOGOTÁ",
-    date: "25 / 26 de junio de 2027",
+    date: "Viernes 25 de junio de 2027",
     city: "Valencia",
     passFooter: "TÚ + YO · CANTAR HASTA QUEDARNOS SIN VOZ",
     songTitle: "Señor Herrero",
