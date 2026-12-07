@@ -77,6 +77,7 @@ function onEvent(type, value) {
     // El dock aparece/desaparece bajo el canvas: re-medir antes del próximo dibujo.
     renderer.resize();
     $("transition").hidden = value !== "STAGE_CLEAR";
+    $("tutorial-panel").hidden = true;
     $("pause-panel").hidden = true;
     $("pause").textContent = "Ⅱ";
     $("pause").setAttribute("aria-label", "Pausar");
@@ -120,21 +121,53 @@ const updateMute = () => {
     audio.muted ? "Activar sonido" : "Silenciar sonido",
   );
 };
-$("start").addEventListener("click", () => {
+function openTutorial(mode = "start", showBack = false) {
+  const helpOnly = mode === "help";
+  $("tutorial-start").hidden = helpOnly;
+  $("tutorial-close").hidden = !helpOnly && !showBack;
+  $("tutorial-close").classList.toggle("primary", helpOnly);
+  $("tutorial-close").textContent = helpOnly ? "ENTENDIDO ✓" : "VOLVER";
+  $("tutorial-panel").hidden = false;
+  $(helpOnly ? "tutorial-close" : "tutorial-start").focus();
+}
+function startNewMission() {
+  $("tutorial-panel").hidden = true;
   void tryFullscreen();
   audio.unlock();
-  const save = loadSave();
-  if (save) game.continueFromSave(save);
-  else game.start();
-  $("start").blur();
+  game.start();
   resetClock();
+}
+$("start").addEventListener("click", () => {
+  const save = loadSave();
+  $("start").blur();
+  if (save) {
+    void tryFullscreen();
+    audio.unlock();
+    game.continueFromSave(save);
+    resetClock();
+  } else {
+    void tryFullscreen();
+    audio.unlock();
+    openTutorial("start", false);
+  }
 });
 $("new-game").addEventListener("click", (event) => {
   void tryFullscreen();
   event.currentTarget.blur();
   audio.unlock();
-  game.start();
-  resetClock();
+  openTutorial("start", true);
+});
+$("how-to-play").addEventListener("click", (event) => {
+  event.currentTarget.blur();
+  openTutorial("help");
+});
+$("tutorial-start").addEventListener("click", (event) => {
+  event.currentTarget.blur();
+  startNewMission();
+});
+$("tutorial-close").addEventListener("click", (event) => {
+  event.currentTarget.blur();
+  $("tutorial-panel").hidden = true;
 });
 $("save-exit").addEventListener("click", () => game.saveAndReturnToTitle());
 $("restart-checkpoint").addEventListener("click", (event) => {
