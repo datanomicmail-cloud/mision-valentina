@@ -63,7 +63,7 @@ export function updateAria(world, input, dt) {
           found++;
           burst(world, object.x, object.y, "#83ead1");
         }
-      if (world.boss && !world.boss.dead && distance(a, world.boss) < 270) {
+      if (world.boss && !world.boss.dead && distance(a, world.boss) < 750) {
         world.boss.revealed = 7.5;
         found++;
       }
@@ -84,9 +84,9 @@ export function updateAria(world, input, dt) {
       a.timer = 1.15;
       a.bitten = false;
       a.leap = null;
-      a.targetId = targets.filter((e) => distance(p, e) <= 320 &&
-        e.x + e.w >= world.camera && e.x <= world.camera + config.width &&
-        (e.y + e.h >= a.y + a.h - 14 || planAttackJump(world, a, e, 460)))
+      a.targetId = targets.filter((e) => distance(p, e) <= (e === world.boss ? 680 : 320) &&
+        (e === world.boss || (e.x + e.w >= world.camera && e.x <= world.camera + config.width)) &&
+        (e === world.boss || e.y + e.h >= a.y + a.h - 14 || planAttackJump(world, a, e, 460)))
         .sort((x, y) => {
           const rank = (e) => Number((center(e) - center(p)) * p.facing < -14) * 2 + Number(Boolean(e.breakable));
           return rank(x) - rank(y) || distance(a, x) - distance(a, y);
