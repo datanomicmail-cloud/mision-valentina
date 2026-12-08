@@ -45,16 +45,12 @@ export function createBoss(level) {
 }
 export function hitBoss(world, kind, damage = 1) {
   const b = world.boss;
-  if (!b || b.dead || b.invulnerable > 0) return;
+  if (!b || b.dead) return;
   const legendary = kind === "super" || world.progress.superTimer > 0;
-  if (!legendary && b.phase === 1 && kind !== "reflected") {
-    burst(world, center(b), b.y + 30, "#83ead1", 4);
-    return;
-  }
-  if (b.phase === 2 && kind === "pac") {
-    // PAC rompe la coraza; si lo pilla embistiendo, además lo deja aturdido.
+  // PAC rompe la coraza en Fase 2 incluso si acaba de recibir un golpe.
+  if (b.phase === 2 && kind === "pac" && b.armor) {
     b.armor = false;
-    b.exposed = 5;
+    b.exposed = 6;
     if (b.action === "dash") {
       b.action = "stunned";
       b.timer = STUN_TIME;
@@ -62,17 +58,26 @@ export function hitBoss(world, kind, damage = 1) {
     }
     world.message("¡Coraza rota! Dispara al Guardián.");
   }
-  if (!legendary && b.phase === 2 && b.armor) return;
-  if (!legendary && b.phase === 3 && b.revealed <= 0) {
-    world.message("El núcleo está oculto. ¡Aria, BUSCA!");
-    return;
+  if (b.invulnerable > 0) return;
+  const guarded =
+    !legendary &&
+    ((b.phase === 1 && kind !== "reflected") ||
+      (b.phase === 2 && b.armor) ||
+      (b.phase === 3 && b.revealed <= 0));
+  if (guarded) {
+    burst(world, center(b), b.y + 30, b.phase === 2 ? "#ffce69" : "#83ead1", 4);
+    if (b.phase === 2 && Math.random() < 0.35)
+      world.message("¡Coraza dura! Usa PAC para romperla más rápido.");
+    else if (b.phase === 3 && Math.random() < 0.35)
+      world.message("¡Usa BUSCA para revelar su núcleo y hacer más daño!");
   }
-  const hitDamage = legendary ? 1 : damage;
+  // Nunca bloquear el daño a 0: protegido entra 1 HP más lento; con táctica de Aria entra rápido/bonus.
+  const hitDamage = legendary ? 1 : kind === "reflected" ? 3 : kind === "pac" ? 2 : Math.max(1, damage);
   b.hp = Math.max(0, b.hp - hitDamage);
   if (world.progress.superTimer === 0)
     gainSuper(world, config.superGain.bossHit * hitDamage);
   b.flash = 0.15;
-  b.invulnerable = legendary ? 0.85 : 0.35;
+  b.invulnerable = legendary ? 0.65 : guarded ? 0.65 : 0.3;
   world.shake = 0.15;
   impact(world, center(b), b.y + 30, "#ffce69", true);
   world.audio.sfx("hit");
@@ -247,6 +252,7 @@ export function updateBoss(world, dt) {
     if (b.timer === 0) nextAction(world, b);
   }
   moveBody(b, world, dt);
+  if (b.action === "move" && Math.abs(b.vx) < 1) b.dir *= -1;
   // La arena limita solo al Guardián; Valentina entra y sale libremente.
   const x = clamp(b.x, arena.x, arena.x + arena.w - b.w);
   if (x !== b.x) {

@@ -1,5 +1,9 @@
 # Progreso Reciente — mision-valentina (máx. 120 líneas · más reciente arriba)
 
+- 2026-12-08 · fix/jefe-siempre-danable · Eliminado cualquier bloqueo a 0 daño en el Guardián (las 3 fases siempre reciben daño al disparar; AU PIED/PAC/BUSCA aceleran y dan bonus, PAC rompe coraza incluso en invulnerabilidad, rango PAC/BUSCA cubre toda la arena y el jefe rebota al tocar palcos).
+  Sustituidos los retornos mudos de `hitBoss` por daño reducido/cadencia `0.65 s` cuando está protegido y `0.30 s` cuando está expuesto.
+  Verificado en Chrome real venciendo al Guardián de 26→0 HP solo disparando y con Aria/SÚPER (0 errores JS).
+
 - 2026-12-07 · fix-punto-dulce-jefe · Calibrado el Guardián al término medio: 26 HP, invulnerabilidad 0,35 s normal / 0,85 s en SÚPER, reflejo 2 HP, PAC 1 HP (5 s expuesto), BUSCA 7,5 s, bossHit +7 % y ★ SÚPER perforante a 1 HP por golpe (~8-10 HP / ~1 fase por activación de 10 s).
   Ajustados los parámetros en `boss.js`, `projectiles.js`, `aria.js`, `config.js` y D-011 sin añadir rutas nuevas.
   Verificado en Chrome real (0 errores JS/HTTP).
